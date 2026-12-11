@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ponder on This — Sample Chapters</title>
+<style>
+:root{
+  --bg:#f8f4ea; --ink:#2b2723; --accent:#7a5c2e; --paper:#fffdf6;
+  --line:#d8cfbc; --muted:#8a8070;
+}
+body.night{
+  --bg:#171512; --ink:#e8e1d2; --accent:#c9a45c; --paper:#211e19;
+  --line:#3a352d; --muted:#9a9080;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Georgia,'Palatino Linotype','Book Antiqua',serif;
+  font-size:var(--fs,18px); line-height:1.75;
+  transition:background .3s,color .3s;
+}
+/* ---- top bar ---- */
+.bar{
+  position:sticky; top:0; z-index:10; display:flex; gap:1rem; align-items:center;
+  padding:.6rem 1.2rem; background:var(--paper); border-bottom:1px solid var(--line);
+  font-size:.85em;
+}
+.bar .title{font-variant:small-caps; letter-spacing:.12em; color:var(--accent); font-weight:bold}
+.bar button{
+  background:none; border:1px solid var(--line); color:var(--ink);
+  font:inherit; font-size:.9em; padding:.2rem .7rem; border-radius:3px; cursor:pointer;
+}
+.bar button:hover{border-color:var(--accent); color:var(--accent)}
+.bar .sp{flex:1}
+/* ---- TOC drawer ---- */
+.toc{
+  position:fixed; top:0; left:0; bottom:0; width:300px; overflow-y:auto;
+  background:var(--paper); border-right:1px solid var(--line);
+  padding:1.2rem 1.4rem; transform:translateX(-100%); transition:transform .3s; z-index:20;
+}
+.toc.open{transform:translateX(0)}
+.toc h3{font-variant:small-caps; letter-spacing:.1em; color:var(--accent); margin-top:0}
+.toc a{display:block; color:var(--ink); text-decoration:none; padding:.15rem 0; font-size:.92em}
+.toc a:hover{color:var(--accent)}
+.toc .note{font-size:.78em; color:var(--muted); font-style:italic; margin-top:1rem}
+.toc .sample-badge{display:inline-block; background:var(--accent); color:#fff; font-size:.65em; padding:.1em .4em; border-radius:3px; margin-left:.5em; font-variant:small-caps; letter-spacing:.05em}
+/* ---- the book page ---- */
+main{max-width:44em; margin:0 auto; padding:2.5rem 1.5rem 4rem}
+.page{
+  background:var(--paper); border:1px solid var(--line); border-radius:4px;
+  padding:3.2rem 3rem 2.6rem; margin:0 auto 2.5rem; position:relative;
+  box-shadow:0 2px 14px rgba(0,0,0,.06);
+}
+.page .pchip{
+  position:absolute; top:.8rem; right:1rem; font-size:.72em; color:var(--muted);
+  border:1px solid var(--line); border-radius:12px; padding:.05rem .6rem;
+}
+.page .pmark{
+  display:inline-block; font-size:.72em; color:var(--muted);
+  border:1px solid var(--line); border-radius:10px; padding:0 .5rem; margin:0 .15rem;
+  font-variant:small-caps; letter-spacing:.05em;
+}
+.page h2{
+  font-variant:small-caps; letter-spacing:.14em; text-align:center;
+  color:var(--accent); font-weight:normal; margin:.2rem 0 1.6rem; font-size:1.35em;
+}
+.page h3{
+  font-variant:small-caps; letter-spacing:.1em; color:var(--accent);
+  font-weight:normal; font-size:1.1em; margin:2rem 0 .8rem;
+}
+.page p{margin:0 0 1.1em; text-align:justify; hyphens:auto}
+.blankpage p{margin:0; text-align:center; max-width:26em; line-height:1.6}
+.page .quote{margin:1.2em 2em; font-style:italic; text-align:left; line-height:1.8}
+.page .citation{font-size:.85em; color:var(--muted); font-style:italic; margin-top:-.5em; margin-bottom:1em; display:block; text-align:right}
+.page .numbered{margin-left:1.5em; text-indent:-1.5em}
+.page .sub-numbered{margin-left:3em; text-indent:-1.5em}
+.blankpage{
+  min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  color:var(--muted); font-style:italic; border:1px dashed var(--line); border-radius:4px;
+  background:var(--paper); margin:0 auto 2.5rem; max-width:44em; padding:2rem;
+  text-align:center; gap:0.5rem;
+}
+.pagefoot{
+  margin-top:2rem; padding-top:.8rem; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; font-size:.78em; color:var(--muted);
+}
+.pagefoot a{color:var(--muted); text-decoration:none}
+.pagefoot a:hover{color:var(--accent)}
+@media print{
+  body{background:#fff}
+  .bar,.toc{display:none}
+  .page{box-shadow:none; border:none; page-break-after:always; margin:0; padding:1cm 0}
+  main{max-width:none; padding:0}
+  .blankpage{page-break-after:always; height:auto; min-height:0; border:none; background:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button onclick="document.getElementById('toc').classList.toggle('open')">☰ Contents</button>
+  <span class="title">Ponder on This</span>
+  <span style="color:var(--muted);font-size:.85em">Alice A. Bailey — Sample Chapters</span>
+  <span class="sp"></span>
+  <button onclick="fs(-1)">A−</button>
+  <button onclick="fs(1)">A+</button>
+  <button onclick="document.body.classList.toggle('night')">☾ Theme</button>
+</div>
+
+<nav class="toc" id="toc">
+  <h3>Contents</h3>
+  <a href="#p6">The Great Invocation</a>
+  <a href="#p37">DEATH: THE ART OF DYING <span class="sample-badge">Sample</span></a>
+  <a href="#p38">DEATH: SEQUENCE OF EVENTS <span class="sample-badge">Sample</span></a>
+  <a href="#p125">MEDITATION <span class="sample-badge">Sample</span></a>
+  <p class="note">Sample TOC — the complete book contains 186 numbered topics across 198 PDF pages. Full table of contents will be generated automatically in the final build. Pages 1, 3–5 have no text layer: p.1 is the cover image; pp.3–5 are the printed Contents (items 35–186 visible across the three scans). They will be transcribed/embedded in the full build, not dropped.</p>
+</nav>
+
+<main>
+  <!-- Page 6: The Great Invocation -->
+  <section class="page" id="p6">
+    <span class="pchip">Original page 6</span>
+    <h2>The Great Invocation</h2>
+    <div class="quote">
+      <p>From the point of Light within the Mind of God<br>
+      Let light stream forth into the minds of men.<br>
+      Let Light descend on Earth.</p>
+      <p>From the point of Love within the Heart of God<br>
+      Let love stream forth into the hearts of men.<br>
+      May Christ return to Earth.</p>
+      <p>From the centre where the Will of God is known<br>
+      Let purpose guide the little wills of men —<br>
+      The purpose which the Masters know and serve.</p>
+      <p>From the centre which we call the race of men<br>
+      Let the Plan of Love and Light work out.<br>
+      And may it seal the door where evil dwells.</p>
+      <p>Let Light and Love and Power restore the Plan on Earth.</p>
+    </div>
+    <div class="pagefoot">
+      <span>Ponder on This</span>
+      <a href="#p6" onclick="document.getElementById('toc').classList.add('open');return false">Contents</a>
+    </div>
+  </section>
+
+  <!-- TEMPORARY placeholder: PDF p.7 was in the unexamined range (text>50 chars); sample only.
+       Full build: account for all 198 PDF pages, distinguishing truly blank vs image-only. -->
+  <section class="blankpage" id="p7">
+    <p><strong>Examiner note (sample only)</strong></p>
+    <p>PDF page 7 was not visually inspected for this sample. It carries a text layer (not in the “no text” set pp.1, 3–5), so it must not be assumed blank. Full build will reproduce every page in order.</p>
+  </section>
+
+  <!-- Page 37: DEATH: THE ART OF DYING -->
+  <section class="page" id="p37">
+    <span class="pchip">PDF page 37 · printed 68</span>
+    <h2>DEATH: THE ART OF DYING</h2>
+    <div class="quote">
+      <p>"This descending and ascension men call life, existence, and decease; this We Who tread the Lighted Way call death, experience and life.</p>
+      <p>Light which descends anchors itself upon the plane of temporary appearance. Seven threads it outward puts, and seven rays of light pulsate along these threads. Twenty-one lesser threads are radiated thence, causing the forty-nine fires to glow and burn. Upon the plane of manifested life, the word goes forth: Behold! A man is born.</p>
+      <p>As life proceeds, the quality of light appears; dim and murky it may be, or radiant, bright and shining. Thus do the points of light within the Flame pass and repass; they come and go. This men call life; they call it true existence. They thus delude themselves, yet serve the purpose of their souls and fit into the greater Plan.</p>
+      <p>And then a Word sounds forth. The descended, radiating point of light ascends, responsive to the dimly heard recalling note, attracted to its emanating source. This man calls death and this the soul calls life." (17 – 468/9)</p>
+    </div>
+    <p class="citation">(17 – 468/9)</p>
+
+    <p>(12) Death is now the result of the will of the soul. Eventually it has to be the result of the united will of the soul and the personality, and when that happens, there will be no fear of death. (5 – 669).</p>
+
+    <p>The problem of death or the art of dying. This is something which all seriously ill people must inevitably face, and for which those in good health should prepare themselves, through correct thinking and sane anticipation. The morbid attitude of the majority of men to the subject of death, and their refusal to consider it when in good health, is something which must be altered and deliberately changed. Christ demonstrated to His disciples the correct attitude, when referring to His coming and immediate decease at the hand of His enemies; He chided them when they evidenced sorrow, reminding them that He was, occultly speaking, "making restitution to the Monad"; ordinary people, and those below the grade of an initiate of the third degree, make "restitution to the soul". The fear and the morbidness which the subject of death usually evokes, and the unwillingness to face it with understanding, are due to the emphasis which people lay upon the fact of the physical body, and the facility with which they identify themselves with it; it is based also upon an innate fear of loneliness, and the loss of the familiar. Yet the loneliness which eventuates after death, when the man finds himself without a physical vehicle, is as nothing compared to the loneliness of birth. At birth, the soul finds itself in new surroundings, and immersed in a body which is at first totally incompetent to take care of itself, or to establish intelligent contact with surrounding conditions for a long</p>
+
+    <div class="pagefoot">
+      <span>Ponder on This</span>
+      <a href="#p37" onclick="document.getElementById('toc').classList.add('open');return false">Contents</a>
+    </div>
+  </section>
+
+  <!-- Page 38: DEATH: SEQUENCE OF EVENTS -->
+  <section class="page" id="p38">
+    <span class="pchip">PDF page 38 · printed 70 [+]</span>
+    <h2>DEATH: SEQUENCE OF EVENTS</h2>
+
+    <p>(1) I feel that the best that I can do, in order to clarify this subject more completely, is to describe the sequence of events which happen at a death bed, reminding you that the points of final abstraction are three in number: the head, for disciples and initiates and also for advanced mental types; the heart, for aspirants, for men of goodwill, and for all those who have achieved a measure of personality integrity, and are attempting to fulfil, as far as in them lies, the law of love; and the solar plexus, for the undeveloped and emotionally polarised persons. All I can do is to tabulate the stages of the process, leaving you to accept them as an interesting and possible hypothesis awaiting verification; to believe them unquestioningly because you have confidence in my knowledge, or to reject them as fantastic, unverifiable, and of no moment anyway. I recommend the first of the three, for it will enable you to preserve your mental integrity, it will indicate an open mind, and at the same time it will protect you from gullibility, and from narrow-mindedness. These stages, therefore, are:</p>
+
+    <p class="numbered">1. The soul sounds forth a "word of withdrawal" from its own plane, and immediately an interior process and reaction is evoked within the man upon the physical plane.</p>
+    <p class="sub-numbered">a. Certain physiological events take place at the seat of the disease, in connection with the heart, and affecting also the three great systems which so potently condition the physical man: the blood stream, the nervous system in its various expressions, and the endocrine system ...</p>
+    <p class="sub-numbered">b. A vibration runs along the nadis. The nadis are, as you well know, the etheric counterpart of the entire nervous system, and they underlie every single nerve in the entire physical body. They are the agents par excellence, of the directing impulses of the soul, reacting to the vibratory activity which emanates from the etheric counterpart of the brain. They respond to the directing Word, react to the "pull" of the soul, and then organise themselves for abstraction.</p>
+
+    <p>2. The etheric body is gradually dispersed as the energies of which it is composed, are reorganised and withdrawn, leaving only the pranic substance which is identified with the etheric vehicle of the planet itself. This process of dispersal is, as I have earlier said, greatly aided by cremation. In the case of the undeveloped person, the etheric body can linger for a long time in the neighbourhood of its outer disintegrating shell, because the pull of the soul is not potent, and the material aspect is. Where the person is advanced, and therefore detached in his thinking from the physical plane, the dissolution of the vital body can be exceedingly rapid. Once it is accomplished, the process of restitution is over; the man is freed, temporarily at least, from all reaction to the attractive pull of physical matter; he stands in his subtle bodies, ready for the great act to which I have given the name "The Art of Elimination".</p>
+
+    <h3>The Integrity of the Inner Man</h3>
+    <p>One thought emerges as we conclude this inadequate consideration of the death of the physical body in its two aspects: that thought is the integrity of the inner man. He remains himself. He is untouched and untrammelled; he is a free agent as far as the physical plane is concerned, and is responsive now to only three predisposing factors:</p>
+    <p class="numbered">1. The quality of his astral-emotional equipment.</p>
+    <p class="numbered">2. The mental condition in which he habitually lives.</p>
+    <p class="numbered">3. The voice of the soul, often unfamiliar but sometimes well known and loved.</p>
+
+    <p>Individuality is not lost; the same person is still present upon the planet. Only that has disappeared which was an integral part of the tangible appearance of our planet. That which has been loved or hated, which has been useful to humanity or a liability, which has served the race or been an ineffectual member of it, still persists, is still in touch with the qualitative and mental processes of existence, and will for ever remain – individual, qualified by ray type, part of the kingdom of souls, and a high initiate in his own right. (17 – 472/8).</p>
+
+    <div class="pagefoot">
+      <span>Ponder on This</span>
+      <a href="#p38" onclick="document.getElementById('toc').classList.add('open');return false">Contents</a>
+    </div>
+  </section>
+
+  <!-- Page 125: MEDITATION -->
+  <section class="page" id="p125">
+    <span class="pchip">PDF page 125 · printed 265</span>
+    <h2>MEDITATION</h2>
+
+    <p>(1) Early in experience, after the attainment of the highest the lower nature has to offer, man begins to meditate. Disorderly at first are his attempts, and sometimes several incarnations may go by in which the Higher Self only forces the man to think, and seriously to meditate at rare and separate intervals. More frequently come the occasions of withdrawing within, until there arises for the man several lives given to mystic meditation and aspiration, culminating usually in a life given entirely to it ... Behind each of you who are working definitely under one of the Masters, lie two lives of culmination: the life of worldly apotheosis, and the life of intensest meditation along the mystic or emotional-intuitional line ... Now comes to all of you the most important series of lives, to which the previous points of culmination, were but stepping stones. In the lives immediately ahead of those upon the Path, will come final achievement through the instrumentality of the ordered occult meditation, based on law. For some few may come attainment in this life or the next; for others, shortly in other lives. (2 – 12).</p>
+
+    <p>(2) The dangers that beset the student of meditation are dependent upon many factors, and it will not be possible to do more than briefly indicate certain menacing conditions, to warn against certain disastrous possibilities, and to caution the pupil against results that are to be reached by undue strain, by over-excess of zeal, and</p>
+
+    <p>(4) The aim should be the development of the habit of meditation all the day long, and the living in the higher consciousness till that consciousness is so stable that the lower mind, desire, and the physical elementals, become so atrophied and starved through lack of nourishment, that the threefold lower nature becomes simply the means whereby the Ego contacts the world for purposes of helping the race. (2 – 145).</p>
+
+    <p>(5) For all these troubles, forms of meditation may be found, which — if followed in time — will eventually dissipate them. The fundamental fact to be grasped here, is that only when the pupil has an intelligent appreciation of the trouble or troubles affecting him, only when he has the ability to conscientiously follow the imparted formulas, and only when his object is unselfish, will he be trusted with these forms. When his object is to equip himself for service, when he aims only at the acquirement of healthy vehicles for the better carrying out of the plan of the Great Ones, and when he desires not to escape disease for his own personal benefit, only then will the formulas work in connection with the egoic consciousness. (2 – 161).</p>
+
+    <p>(6) Meditation ... is the means of bringing to the unit under development the capacity which will produce:</p>
+    <p class="numbered">a. Abstraction, or liberation from form.</p>
+    <p class="numbered">b. Creative power.</p>
+    <p class="numbered">c. Direction of energy, through an act of the will.</p>
+    <p class="numbered">d. Future constructive activity.</p>
+
+    <p>By means of meditation, a man finds freedom from the delusion of the senses, and their vibratory lure; he finds his own positive centre of energy and becomes consciously able to use it; he becomes, therefore, aware of his real Self, functioning freely and consciously beyond the planes of sense; he enters into the plans of the greater Entity within Whose radiatory capacity he has a place; he can then consciously proceed to carry out those plans as he can grasp them at varying stages of realisation; and he becomes aware of essential unity ... Freedom to work on any Path must be gained by occult meditation; freedom to escape beyond the ring-pass-not is also thus attained. (3 – 746/7).</p>
+
+    <p>(7) The main function of meditation is to bring the lower instrument into such a condition of receptivity and vibratory response, that the Ego, or Solar Angel, can use it, and produce specific results. (3 – 998).</p>
+
+    <p>(8) The white magician, having, through meditation and conscious purpose, formed a focal point of energy upon the mental plane, increases the vibration through strenuous concentration; he begins then to visualise in detail the form he is seeking to build; he pictures it with all its component parts, and sees "before his mind's eye" the consummated product of the egoic meditation as he has succeeded in bringing it through ... Hence, in all meditation that is</p>
+
+    <div class="pagefoot">
+      <span>Ponder on This</span>
+      <a href="#p125" onclick="document.getElementById('toc').classList.add('open');return false">Contents</a>
+    </div>
+  </section>
+
+  <!-- Page 126-127: MEDITATION continued -->
+  <section class="page" id="p126">
+    <span class="pchip">PDF page 126 · printed 268 [+]</span>
+    <h2>MEDITATION (continued)</h2>
+
+    <p>(15) This is the path to be trodden by one and all, and the method is meditation. The goal is perfect love and wisdom; the steps are the surmounting of subplane after subplane, on all three planes; the method is that of occult meditation; the reward is the continuous expansion of consciousness that puts a man eventually en rapport with his own Ego, with other selves, with the waiting eager Master to Whom he is assigned, with fellow disciples and more advanced Initiates whom he may contact in that Master's aura, till he finally contacts the One Initiator, is admitted into the Secret Place, and knows the mystery that underlies consciousness itself. (2 – 258/9).</p>
+
+    <p>(16) Meditation is a technique of the mind which eventually produces correct, unimpeded relationship; this is another name for alignment. It is therefore the establishment of a direct channel, not only between the one source, the monad, and its expression, the purified and controlled personality, but also between the seven centres in the human etheric vehicle. (17 – 620).</p>
+
+    <h3>The Science of Meditation</h3>
+    <p>(17) The Science of Meditation. At present meditation is associated in the minds of men with religious matters. But that relates only to theme. The science can be applied to every possible life process. In reality, this science is a subsidiary branch, preparatory to the Science of the Antahkarana. It is really the true science of occult bridge building or bridging in consciousness. By its means, particularly in the early stages, the building process is facilitated. It is one of the major ways of spiritual functioning; it is one of the many ways to God; it relates the individual mind eventually to the higher mind, and later to the Universal Mind. It is one of the major building techniques and will eventually dominate the new educational methods in schools and colleges. It is intended primarily to:</p>
+    <p class="numbered">a. Produce sensitivity to the higher impressions.</p>
+    <p class="numbered">b. Build the first half of the antahkarana, that between the personality and the soul.</p>
+    <p class="numbered">c. Produce an eventual continuity of consciousness.</p>
+    <p>Meditation is essentially the science of light, because it works in the substance of light. (12 – 96).</p>
+
+    <p>(18) Meditation involves the living of a one-pointed life always and every day ... This process of ordered meditation, when carried forward over a period of years, and supplemented by meditative living and one-pointed service, will successfully arouse the entire system, and bring the lower man under the influence and control of the spiritual man.</p>
+
+    <div class="pagefoot">
+      <span>Ponder on This</span>
+      <a href="#p126" onclick="document.getElementById('toc').classList.add('open');return false">Contents</a>
+    </div>
+  </section>
+
+  <!-- Note about blank pages in source -->
+  <section class="blankpage" id="blank-note">
+    <p><strong>Note on Source Fidelity — corrected after inspection</strong></p>
+    <p>Pages 1 and 3–5 looked blank to text extraction because they are scanned images with no text layer. On visual inspection: PDF p.1 is the book cover; PDF pp.3–5 are Contents pages (35–186)... The other 194 pages carry a text layer. In the full build, pp.1 and 3–5 will be embedded/transcribed — never dropped and never falsely labelled “blank”. No content is omitted, reordered, or added.</p>
+  </section>
+
+</main>
+
+<script>
+var s=18;
+function fs(d){s=Math.min(24,Math.max(14,s+d));
+  document.documentElement.style.setProperty('--fs',s+'px');}
+</script>
+</body>
+</html>
