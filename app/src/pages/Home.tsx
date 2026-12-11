@@ -983,7 +983,7 @@ function Home() {
                           aria-label={`Download ${book.title}`}
                           className="rounded-2xl border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
                         >
-                          <a href={book.id === 'ponder-on-this' ? book.readerUrl : (book.readerUrl ?? '').replace(/\.html$/, '.pdf')} download title={`Download ${book.title} as PDF`}>
+                          <a href={(book.readerUrl ?? '').replace(/\.html$/, '.pdf')} download title={`Download ${book.title} as PDF`}>
                             <Download className="h-4 w-4" />
                           </a>
                         </Button>
