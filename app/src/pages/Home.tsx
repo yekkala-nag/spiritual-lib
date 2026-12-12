@@ -399,6 +399,19 @@ const BOOKS: Book[] = [
     accent: '#6a3a8a',
     readerUrl: '/letters-that-have-helped-me.html',
   },
+  {
+    id: 'the-light-of-the-soul',
+    title: 'The Light of the Soul',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1920,
+    pages: 240,
+    rating: 4.9,
+    description: 'Alice A. Bailey’s paraphrase of the Yoga Sutras of Patanjali — the science of Raja Yoga, the control of the mind, and the illumination of the aspirant. Presented as teachings with reflective ponderings.',
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/the-light-of-the-soul.html',
+  },
 ]
 
 const SAVED_KEY = 'spiritual-library-saved'
