@@ -63,7 +63,7 @@ main{flex:1;min-width:0;padding:1.2rem 1.5rem 3rem}
 </div>
 </main></div>
 <script>
-const BOOK = {"title": "The Light of the Soul", "subtitle": "Its Science and Effect - A Paraphrase of the Yoga Sutras of Patanjali", "author": "Alice A. Bailey", "format_style": "Ponder on this", "chapters": [{"chapter_id": "introductory_remarks", "chapter_title": "Introductory Remarks", "source_url": "https://www.lucistrust.org/online_books/the_light_the_soul/introductory_remarks", "entries": [{"teaching": "Before the soul can see, the harmony within must be attained, and fleshly eyes be rendered blind to all illusion.", "ponder_on_this": "What illusions or external distractions currently cloud your inner vision? How might you cultivate a moment of inner harmony today to see your true self more clearly?"}, {"teaching": "Through the science of Raja Yoga, the mind will be known as the instrument of the soul and the means whereby the brain of the aspirant becomes illuminated.", "ponder_on_this": "Do you currently view your mind as a master that controls you, or as an instrument waiting to be guided? What shifts when you let your deeper wisdom hold the reins?"}]}, {"chapter_id": "book_i_part_1", "chapter_title": "Book I: The Problem of Union - Part 1", "source_url": "https://www.lucistrust.org/online_books/the_light_the_soul/book_the_problem_union_part1", "entries": [{"teaching": "This Union (or Yoga) is achieved through the subjugation of the psychic nature, and the restraint of the chitta (or mind).", "ponder_on_this": "Where in your daily life is your restless mind or emotional nature creating noise? What would it feel like to gently quiet that noise and find stillness?"}, {"teaching": "The control of these modifications of the internal organ, the mind, is to be brought about through tireless endeavour and through non-attachment.", "ponder_on_this": "Tireless endeavor does not mean forceful struggle, but steady, patient repetition. What is one small, non-attached effort you can make today toward inner peace?"}, {"teaching": "Non-attachment is freedom from longing for all objects of desire, either earthly or traditional, either here or hereafter.", "ponder_on_this": "Non-attachment is not indifference, but freedom. What is one desire or outcome you are clinging to that you could gently release today to find greater freedom?"}]}]};
+const BOOK = {"chapters": [{"chapter_id": "introductory_remarks", "chapter_title": "Introductory Remarks", "entries": [{"teaching": "Before the soul can see, the harmony within must be attained, and fleshly eyes be rendered blind to all illusion.", "ponder_on_this": "What illusions or external distractions currently cloud your inner vision?"}, {"teaching": "Through the science of Raja Yoga, the mind will be known as the instrument of the soul.", "ponder_on_this": "Do you view your mind as a master or instrument?"}]}, {"chapter_id": "book_i_part_1", "chapter_title": "Book I: The Problem of Union - Part 1", "entries": [{"teaching": "This Union (or Yoga) is achieved through the subjugation of the psychic nature.", "ponder_on_this": "Where in your daily life is your mind creating noise?"}, {"teaching": "The control of these modifications... is brought about through tireless endeavour.", "ponder_on_this": "What small effort can you make today?"}, {"teaching": "Non-attachment is freedom from longing.", "ponder_on_this": "What can you release today?"}]}]};
 let curTab = 'full', curIndex = 0;
 
 function renderSidebar(){
@@ -73,28 +73,22 @@ function renderSidebar(){
   ).join('');
 }
 
-function renderContent(){
-  const ch = BOOK.chapters[curIndex];
-  document.getElementById('crumbNum').textContent = ('0'+(curIndex+1)).slice(-2);
-  document.getElementById('crumbName').textContent = ch.chapter_title;
+function renderPanes(){
+  const full = document.getElementById('fullwrap');
+  const key = document.getElementById('keywrap');
+  const sum = document.getElementById('sumwrap');
+  
+  full.innerHTML = BOOK.chapters.map((ch, i) => `
+    <div class="topicpane" id="full-${i}" ${i!==curIndex?'hidden':''}>
+      <div class="page"><h2>${ch.chapter_title}</h2>${ch.entries.map(e=>`<p>${e.teaching}</p><p class="ponder-box">Reflection: ${e.ponder_on_this}</p><br>`).join('')}</div>
+    </div>`).join('');
 
-  let fullHtml = `<div class="page"><h2>${ch.chapter_title}</h2>`;
-  ch.entries.forEach(e => {
-    fullHtml += `<p>${e.teaching}</p><p class="ponder-box">Reflection: ${e.ponder_on_this}</p><br>`;
-  });
-  fullHtml += `</div>`;
-  document.getElementById('fullwrap').innerHTML = fullHtml;
-
-  let keyHtml = '';
-  ch.entries.forEach((e, i) => {
-    keyHtml += `<div class="pointcard"><div class="plabel">POINT ${i+1}</div><p>${e.teaching}</p><div class="ponder-box">${e.ponder_on_this}</div></div>`;
-  });
-  document.getElementById('keywrap').innerHTML = keyHtml;
-
-  let sumHtml = `<h2>Summary — ${ch.chapter_title}</h2><p>${ch.entries[0].teaching}</p>`;
-  document.getElementById('sumwrap').innerHTML = sumHtml;
-
-  loadNote();
+  key.innerHTML = BOOK.chapters.map((ch, i) => `
+    <div class="topicpane" id="key-${i}" ${i!==curIndex?'hidden':''}>
+      ${ch.entries.map((e, j)=>`<div class="pointcard"><div class="plabel">POINT ${j+1}</div><p>${e.teaching}</p><div class="ponder-box">${e.ponder_on_this}</div></div>`).join('')}
+    </div>`).join('');
+    
+  sum.innerHTML = `<h2>Summary</h2><p>${BOOK.chapters[curIndex].entries[0].teaching}</p>`;
 }
 
 function showTab(t){
@@ -104,14 +98,15 @@ function showTab(t){
   document.getElementById('keywrap').hidden = t!=='key';
   document.getElementById('sumwrap').hidden = t!=='sum';
   document.getElementById('noteswrap').hidden = t!=='notes';
-  window.scrollTo(0,0);
 }
 
 function goChapter(idx){
   curIndex = idx;
   renderSidebar();
-  renderContent();
-  showTab(curTab);
+  renderPanes();
+  document.getElementById('crumbNum').textContent = ('0'+(curIndex+1)).slice(-2);
+  document.getElementById('crumbName').textContent = BOOK.chapters[curIndex].chapter_title;
+  loadNote();
 }
 
 function noteKey(){ return 'soul-note-' + curIndex; }
@@ -129,5 +124,5 @@ function exportNotes(){
 }
 
 renderSidebar();
-renderContent();
+renderPanes();
 </script></body></html>
