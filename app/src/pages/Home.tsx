@@ -438,6 +438,19 @@ const BOOKS: Book[] = [
     accent: '#d97706',
     readerUrl: '/esoteric-healing.html',
   },
+  {
+    id: 'part-three-healing',
+    title: 'Esoteric Healing - The Seven Modes of Healing',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1953,
+    pages: 128,
+    rating: 4.9,
+    description: "Part Three of Esoteric Healing — the fundamental laws governing true healing. Covers the laws and rules enumerated and applied across six parts, concluding with the seven modes of healing. A focused study on the cosmic principles behind restoration and health.",
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/part-three-healing.html',
+  },
 ]
 
 const SAVED_KEY = 'spiritual-library-saved'
