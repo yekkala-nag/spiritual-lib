@@ -412,6 +412,32 @@ const BOOKS: Book[] = [
     accent: '#d97706',
     readerUrl: '/the-light-of-the-soul.html',
   },
+  {
+    id: 'a-treatise-on-cosmic-fire',
+    title: 'A Treatise on Cosmic Fire',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1925,
+    pages: 1250,
+    rating: 4.9,
+    description: 'Alice A. Bailey’s monumental treatise on the fire aspect of the universe — fire by friction, solar fire, and electric fire. The threefold manifestation of cosmic energy across the solar system, planetary evolution, and human consciousness. Presented as teachings with reflective ponderings.',
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/a-treatise-on-cosmic-fire.html',
+  },
+  {
+    id: 'esoteric-healing',
+    title: 'Esoteric Healing',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1953,
+    pages: 512,
+    rating: 4.9,
+    description: "Alice A. Bailey's comprehensive treatise on esoteric healing — the basic causes of disease, the requirements for true healing, and the fundamental laws governing the healing process. The three parts cover psychological, karmic, and etheric causes; the processes of restitution, elimination, and integration; and the seven modes of healing under cosmic law.",
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/esoteric-healing.html',
+  },
 ]
 
 const SAVED_KEY = 'spiritual-library-saved'
