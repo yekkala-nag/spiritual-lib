@@ -80,7 +80,7 @@ const BOOKS: Book[] = [
     author: 'H. G. Wells',
     genre: 'Fiction',
     year: 1933,
-    pages: 5,
+    pages: 350,
     rating: 4.6,
     description: 'H. G. Wells’ future-history framed as Dr. Philip Raven’s dream book, tracing the collapse of the old order and the emergence of a world state.',
     cover: 'linear-gradient(145deg, #111827 0%, #334155 48%, #93c5fd 100%)',
