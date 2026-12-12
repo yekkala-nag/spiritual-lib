@@ -451,6 +451,19 @@ const BOOKS: Book[] = [
     accent: '#d97706',
     readerUrl: '/part-three-healing.html',
   },
+  {
+    id: 'education-in-the-new-age',
+    title: 'Education in the New Age',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1954,
+    pages: 320,
+    rating: 4.9,
+    description: "Alice A. Bailey's visionary work on education — the objective of new education, cultural unfoldment of the race, mental development of humanity, culture of the individual, and the science of the antahkarana. A blueprint for transforming education to serve the soul's evolution.",
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/education-in-the-new-age.html',
+  },
 ]
 
 const SAVED_KEY = 'spiritual-library-saved'
