@@ -83,15 +83,15 @@
         function renderFull() {
             const wrap = document.getElementById('fullwrap');
             const ch = BOOK.chapters[currentChapterIdx];
-            const entry = ch.entries[currentPointIdx];
-            wrap.innerHTML = `
-                <h2>${ch.chapter_title}</h2>
+            wrap.innerHTML = `<h2>${ch.chapter_title}</h2>`;
+            ch.entries.forEach((entry, i) => {
+                wrap.innerHTML += `
                 <div class="pointcard">
-                    <div class="plabel">Point ${currentPointIdx + 1} of ${ch.entries.length}</div>
+                    <div class="plabel">Point ${i + 1} of ${ch.entries.length}</div>
                     <div>${entry.teaching}</div>
                     ${entry.ponder_on_this ? `<div class="ponder-box">Ponder on this: ${entry.ponder_on_this}</div>` : ''}
-                </div>
-            `;
+                </div>`;
+            });
         }
 
         function renderKey() {
