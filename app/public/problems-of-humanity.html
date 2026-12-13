@@ -48,7 +48,7 @@
         function renderSidebar() {
             const list = document.getElementById('sidelist');
             list.innerHTML = '';
-            book.chapters.forEach((ch, ci) => {
+            BOOK.chapters.forEach((ch, ci) => {
                 ch.entries.forEach((entry, pi) => {
                     const btn = document.createElement('button');
                     btn.className = 'sideitem' + (ci === currentChapterIdx && pi === currentPointIdx ? ' active' : '');
@@ -66,7 +66,7 @@
         function loadPos() {
             try {
                 const saved = JSON.parse(localStorage.getItem('reader_pos'));
-                if (saved && saved.chapter < book.chapters.length && saved.point < book.chapters[saved.chapter].entries.length) {
+                if (saved && saved.chapter < BOOK.chapters.length && saved.point < BOOK.chapters[saved.chapter].entries.length) {
                     currentChapterIdx = saved.chapter;
                     currentPointIdx = saved.point;
                 }
@@ -82,7 +82,7 @@
 
         function renderFull() {
             const wrap = document.getElementById('fullwrap');
-            const ch = book.chapters[currentChapterIdx];
+            const ch = BOOK.chapters[currentChapterIdx];
             const entry = ch.entries[currentPointIdx];
             wrap.innerHTML = `
                 <h2>${ch.chapter_title}</h2>
@@ -96,7 +96,7 @@
 
         function renderKey() {
             const wrap = document.getElementById('keywrap');
-            const ch = book.chapters[currentChapterIdx];
+            const ch = BOOK.chapters[currentChapterIdx];
             wrap.innerHTML = `<h2>${ch.chapter_title} — Key Points</h2>`;
             ch.entries.forEach((entry, i) => {
                 wrap.innerHTML += `<div class="pointcard"><div class="plabel">Point ${i + 1}</div><div>${entry.teaching}</div></div>`;
@@ -105,14 +105,14 @@
 
         function renderSum() {
             const wrap = document.getElementById('sumwrap');
-            const ch = book.chapters[currentChapterIdx];
+            const ch = BOOK.chapters[currentChapterIdx];
             const total = ch.entries.length;
             const words = ch.entries.reduce((s, e) => s + e.teaching.split(' ').length, 0);
             wrap.innerHTML = `
                 <h2>${ch.chapter_title} — Summary</h2>
                 <p>Total points: ${total}</p>
                 <p>Approximate word count: ${words}</p>
-                <p>The ${book.title} by ${book.author} (${book.year}).</p>
+                <p>The ${BOOK.title} by ${BOOK.author} (${BOOK.year}).</p>
             `;
         }
 
@@ -124,9 +124,9 @@
         }
 
         function nextPoint() {
-            if (currentPointIdx < book.chapters[currentChapterIdx].entries.length - 1) {
+            if (currentPointIdx < BOOK.chapters[currentChapterIdx].entries.length - 1) {
                 currentPointIdx++;
-            } else if (currentChapterIdx < book.chapters.length - 1) {
+            } else if (currentChapterIdx < BOOK.chapters.length - 1) {
                 currentChapterIdx++;
                 currentPointIdx = 0;
             }
@@ -139,7 +139,7 @@
                 currentPointIdx--;
             } else if (currentChapterIdx > 0) {
                 currentChapterIdx--;
-                currentPointIdx = book.chapters[currentChapterIdx].entries.length - 1;
+                currentPointIdx = BOOK.chapters[currentChapterIdx].entries.length - 1;
             }
             saveCurrentPos();
             renderAll();
@@ -148,7 +148,7 @@
         let noteTimeout;
         function saveNote() {
             const text = document.getElementById('notebox').value;
-            const key = 'note_' + book.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
+            const key = 'note_' + BOOK.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
             localStorage.setItem(key, text);
             const msg = document.getElementById('savedmsg');
             msg.textContent = 'Saved.';
@@ -157,14 +157,14 @@
         }
 
         function loadNote() {
-            const key = 'note_' + book.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
+            const key = 'note_' + BOOK.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
             const saved = localStorage.getItem(key);
             document.getElementById('notebox').value = saved || '';
         }
 
         function clearNote() {
             document.getElementById('notebox').value = '';
-            const key = 'note_' + book.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
+            const key = 'note_' + BOOK.chapters[currentChapterIdx].chapter_id + '_' + currentPointIdx;
             localStorage.removeItem(key);
         }
 
