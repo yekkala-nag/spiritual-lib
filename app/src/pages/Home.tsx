@@ -451,6 +451,19 @@ const BOOKS: Book[] = [
     accent: '#d97706',
     readerUrl: '/education-in-the-new-age.html',
   },
+  {
+    id: 'problems-of-humanity',
+    title: 'Problems of Humanity',
+    author: 'Alice A. Bailey',
+    genre: 'Spirituality',
+    year: 1947,
+    pages: 190,
+    rating: 4.8,
+    description: "Alice A. Bailey's analysis of the major problems facing humanity in the aftermath of war: children, capital/labour, racial minorities, the role of churches, national rehabilitation, and international unity. A call for a new understanding of right human relations.",
+    cover: 'linear-gradient(145deg, #fef3c7 0%, #f59e0b 52%, #fffbeb 100%)',
+    accent: '#d97706',
+    readerUrl: '/problems-of-humanity.html',
+  },
 ]
 
 const SAVED_KEY = 'spiritual-library-saved'
