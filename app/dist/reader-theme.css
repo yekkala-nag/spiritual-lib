@@ -178,6 +178,24 @@ body[data-reader='simple'] .pointcard:first-of-type {
   padding-top: 0;
 }
 
+body[data-reader='simple'] #fullwrap .reading-para {
+  margin: 0 0 1.05em;
+}
+
+body[data-reader='simple'] #fullwrap .reading-para:last-child {
+  margin-bottom: 0;
+}
+
+body[data-reader='simple'] #fullwrap .chapter-subhead {
+  margin: 1.9rem 0 0.75rem;
+  font-family: var(--sn-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sn-parchment-gold);
+}
+
 body[data-reader='simple'] .plabel {
   margin-bottom: 0.4rem;
   font-family: var(--sn-label);

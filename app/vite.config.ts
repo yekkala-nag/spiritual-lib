@@ -49,7 +49,7 @@ export default defineConfig(({ command }) => {
           globPatterns: ["index.html", "assets/**/*.{js,css}", "icons/**/*.png", "manifest.webmanifest"],
           // SPA fallback must NOT swallow book readers (static HTML in public/).
           navigateFallback: "index.html",
-          navigateFallbackDenylist: [/\.html$/, /\.pdf$/, /\/assets\//, /notes-index\.json$/],
+          navigateFallbackDenylist: [/\.html(?:[?#]|$)/, /\.pdf(?:[?#]|$)/, /\/assets\//, /notes-index\.json(?:[?#]|$)/],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
