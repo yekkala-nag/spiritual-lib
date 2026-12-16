@@ -1,0 +1,1047 @@
+/* Sacred Nocturne — shared reader theme.
+   Loaded last in every book reader; family overrides are scoped by the
+   data-reader attribute on <body> (simple / bailey / luxury). */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --sn-ink: #0b0b0c;
+  --sn-panel: #141416;
+  --sn-panel-2: #1b1b1e;
+  --sn-gold: #c9a227;
+  --sn-gold-light: #e8c87a;
+  --sn-gold-pale: #f5e3b3;
+  --sn-hair: rgba(201, 162, 39, 0.28);
+  --sn-hair-soft: rgba(201, 162, 39, 0.14);
+  --sn-parchment: #f2e8d5;
+  --sn-parchment-ink: #3b2f23;
+  --sn-parchment-muted: #6b5b45;
+  --sn-parchment-gold: #7a5c12;
+  --sn-text: #e9e4d8;
+  --sn-muted: #9a948a;
+  --sn-display: 'Cormorant Garamond', Georgia, serif;
+  --sn-read: 'EB Garamond', Georgia, serif;
+  --sn-label: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Tokens consumed by the Bailey and luxury families. */
+  --bg: var(--sn-ink);
+  --paper: var(--sn-panel);
+  --ink: var(--sn-text);
+  --muted: var(--sn-muted);
+  --accent: var(--sn-gold);
+  --line: var(--sn-hair);
+  --parchment: var(--sn-ink);
+  --parchment-2: var(--sn-panel);
+  --ink-soft: var(--sn-muted);
+  --gold: var(--sn-gold);
+  --gold-soft: var(--sn-gold-light);
+  --teal: var(--sn-gold);
+  --teal-soft: var(--sn-gold-light);
+  --border: var(--sn-hair);
+  --card: var(--sn-panel);
+  --shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.95);
+}
+
+html {
+  background: var(--sn-ink);
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 50% -12%, rgba(201, 162, 39, 0.1), transparent 62%),
+    var(--sn-ink) !important;
+  color: var(--sn-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(201, 162, 39, 0.35);
+  color: var(--sn-gold-pale);
+}
+
+/* ---------- Simple family: #sidebar / #main / .tabs / #content ---------- */
+
+body[data-reader='simple'] {
+  font-family: var(--sn-read);
+}
+
+body[data-reader='simple'] #sidebar {
+  width: 296px;
+  padding: 1.2rem 0.9rem;
+  background: var(--sn-panel);
+  border-right: 1px solid var(--sn-hair);
+}
+
+body[data-reader='simple'] .sideitem {
+  padding: 0.8rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--sn-hair-soft);
+  font-family: var(--sn-read);
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--sn-text);
+}
+
+body[data-reader='simple'] .sideitem:hover {
+  color: var(--sn-gold-light);
+  background: rgba(201, 162, 39, 0.05);
+}
+
+body[data-reader='simple'] .sideitem.active {
+  color: var(--sn-gold-pale);
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.16), transparent);
+  box-shadow: inset 2px 0 0 var(--sn-gold);
+}
+
+body[data-reader='simple'] #main {
+  background: transparent;
+}
+
+body[data-reader='simple'] .tabs {
+  gap: 0.2rem;
+  padding: 0 1.1rem;
+  background: var(--sn-panel);
+  border-bottom: 1px solid var(--sn-hair);
+}
+
+body[data-reader='simple'] .tabs button {
+  padding: 1rem 0.85rem;
+  border-bottom: 2px solid transparent;
+  font-family: var(--sn-label);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+body[data-reader='simple'] .tabs button:hover {
+  color: var(--sn-text);
+}
+
+body[data-reader='simple'] .tabs button.active {
+  border-bottom-color: var(--sn-gold);
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='simple'] #content {
+  padding: 2.5rem 1.25rem 4rem;
+  background: transparent;
+}
+
+body[data-reader='simple'] #fullwrap,
+body[data-reader='simple'] #keywrap,
+body[data-reader='simple'] #sumwrap,
+body[data-reader='simple'] #noteswrap {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.2rem);
+  background: var(--sn-parchment);
+  color: var(--sn-parchment-ink);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  box-shadow: 0 50px 110px -50px #000;
+  font-family: var(--sn-read);
+  font-size: 1.06rem;
+  line-height: 1.8;
+}
+
+body[data-reader='simple'] #content h2 {
+  margin: 0 0 1.4rem;
+  font-family: var(--sn-display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: #2e2519;
+}
+
+body[data-reader='simple'] #content h2::after {
+  content: '✦';
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.62em;
+  color: #a9852a;
+}
+
+body[data-reader='simple'] .pointcard {
+  margin: 0;
+  padding: 1.2rem 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(59, 47, 35, 0.14);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body[data-reader='simple'] .pointcard:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+body[data-reader='simple'] .plabel {
+  margin-bottom: 0.4rem;
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='simple'] .ponder-box {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: rgba(201, 162, 39, 0.1);
+  border-left: 2px solid #c9a227;
+  border-radius: 0;
+  color: var(--sn-parchment-muted);
+  font-family: var(--sn-read);
+}
+
+body[data-reader='simple'] .notesbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+  font-family: var(--sn-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--sn-parchment-muted);
+}
+
+body[data-reader='simple'] .notesbar button {
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  border: 1px solid rgba(59, 47, 35, 0.3);
+  color: var(--sn-parchment-ink);
+  font-family: var(--sn-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+body[data-reader='simple'] .notesbar button:hover {
+  border-color: var(--sn-parchment-gold);
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='simple'] #notebox {
+  width: 100%;
+  min-height: 320px;
+  padding: 1rem;
+  background: #fbf5e7;
+  border: 1px solid rgba(59, 47, 35, 0.2);
+  color: var(--sn-parchment-ink);
+  font-family: var(--sn-read);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* ---------- Bailey family: .bar / .subbar / .layout / .page ---------- */
+
+body[data-reader='bailey'] {
+  font-family: var(--sn-read);
+  font-size: 18px;
+}
+
+body[data-reader='bailey'] .bar {
+  min-height: 52px;
+  padding: 0.65rem 1.4rem;
+  background: var(--sn-panel);
+  border-bottom: 1px solid var(--sn-hair);
+  color: var(--sn-text);
+  font-family: var(--sn-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+body[data-reader='bailey'] .bar .title {
+  font-family: var(--sn-display);
+  font-size: 1rem;
+  font-variant: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sn-gold-light);
+  font-weight: 500;
+}
+
+body[data-reader='bailey'] .bar button {
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-gold-light);
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body[data-reader='bailey'] .bar button:hover {
+  background: rgba(201, 162, 39, 0.12);
+  border-color: var(--sn-gold);
+  color: var(--sn-gold-pale);
+}
+
+body[data-reader='bailey'] .subbar {
+  top: 52px;
+  padding: 0.6rem 1.4rem;
+  background: var(--sn-ink);
+  border-bottom: 1px solid var(--sn-hair-soft);
+}
+
+body[data-reader='bailey'] .subbar .tnum {
+  background: transparent;
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-gold);
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+}
+
+body[data-reader='bailey'] .subbar .tname {
+  font-family: var(--sn-display);
+  font-variant: normal;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='bailey'] aside {
+  top: 96px;
+  height: calc(100vh - 96px);
+  padding: 1.2rem 1rem;
+  background: var(--sn-panel);
+  border-right: 1px solid var(--sn-hair);
+}
+
+body[data-reader='bailey'] aside h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sn-gold);
+}
+
+body[data-reader='bailey'] .sideitem {
+  padding: 0.7rem 0.4rem;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--sn-hair-soft);
+  border-radius: 0;
+  color: var(--sn-text);
+  font-family: var(--sn-read);
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+
+body[data-reader='bailey'] .sideitem:hover {
+  border-color: var(--sn-hair-soft);
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='bailey'] .sideitem.active {
+  border-color: transparent;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.16), transparent);
+  color: var(--sn-gold-pale);
+}
+
+body[data-reader='bailey'] .snum {
+  background: transparent;
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-muted);
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+}
+
+body[data-reader='bailey'] .sideitem.active .snum {
+  background: var(--sn-gold);
+  border-color: var(--sn-gold);
+  color: var(--sn-ink);
+}
+
+body[data-reader='bailey'] main {
+  padding: 1.6rem 1.8rem 3.5rem;
+  background: transparent;
+}
+
+body[data-reader='bailey'] .tabs {
+  top: 96px;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+}
+
+body[data-reader='bailey'] .tabs button {
+  padding: 0.7rem 0.5rem;
+  border-radius: 0;
+  color: var(--sn-muted);
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+body[data-reader='bailey'] .tabs button.active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--sn-gold);
+  color: var(--sn-gold-light);
+  font-weight: 500;
+}
+
+body[data-reader='bailey'] .page {
+  max-width: 44rem;
+  padding: clamp(1.8rem, 4vw, 3.2rem);
+  background: var(--sn-parchment);
+  color: var(--sn-parchment-ink);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 0;
+  box-shadow: 0 50px 110px -55px #000;
+  font-family: var(--sn-read);
+  --paper: var(--sn-parchment);
+  --ink: var(--sn-parchment-ink);
+  --accent: var(--sn-parchment-gold);
+  --line: rgba(59, 47, 35, 0.2);
+  --muted: var(--sn-parchment-muted);
+}
+
+body[data-reader='bailey'] .page h2 {
+  margin: 0 0 1.6rem;
+  font-family: var(--sn-display);
+  font-size: clamp(1.6rem, 3.4vw, 2.05rem);
+  font-variant: normal;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #2e2519;
+}
+
+body[data-reader='bailey'] .page h2::after {
+  content: '✦';
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.6em;
+  color: #a9852a;
+}
+
+body[data-reader='bailey'] .page p {
+  font-size: 1.08rem;
+  line-height: 1.82;
+  color: var(--sn-parchment-ink);
+}
+
+body[data-reader='bailey'] .pointcard {
+  max-width: 46rem;
+  padding: 1.4rem 1.6rem;
+  background: var(--sn-parchment);
+  color: var(--sn-parchment-ink);
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 0;
+  font-family: var(--sn-read);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  --paper: var(--sn-parchment);
+  --ink: var(--sn-parchment-ink);
+  --accent: var(--sn-parchment-gold);
+  --line: rgba(59, 47, 35, 0.18);
+  --muted: var(--sn-parchment-muted);
+}
+
+body[data-reader='bailey'] .plabel {
+  margin-bottom: 0.5rem;
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='bailey'] .ponder-box {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(59, 47, 35, 0.28);
+  color: var(--sn-parchment-muted);
+  font-family: var(--sn-read);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+body[data-reader='bailey'] .noteswrap {
+  max-width: 46rem;
+  --paper: var(--sn-parchment);
+  --ink: var(--sn-parchment-ink);
+  --line: rgba(59, 47, 35, 0.2);
+  --muted: var(--sn-parchment-muted);
+  --accent: var(--sn-parchment-gold);
+}
+
+body[data-reader='bailey'] .notesbar {
+  flex-wrap: wrap;
+  font-family: var(--sn-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--sn-muted);
+}
+
+body[data-reader='bailey'] .notesbar button {
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-gold-light);
+  font-family: var(--sn-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body[data-reader='bailey'] .notesbar button:hover {
+  border-color: var(--sn-gold);
+  color: var(--sn-gold-pale);
+}
+
+body[data-reader='bailey'] .noteswrap textarea {
+  min-height: 320px;
+  padding: 1.2rem;
+  background: var(--sn-parchment);
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 0;
+  color: var(--sn-parchment-ink);
+  font-family: var(--sn-read);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+/* The Bailey readers ship a ☾ Theme button that flips body.night; keep it
+   meaningful by turning the parchment leaf warm-dark. */
+body[data-reader='bailey'].night .page,
+body[data-reader='bailey'].night .pointcard,
+body[data-reader='bailey'].night .noteswrap textarea {
+  background: #1d1a16;
+  color: #e8e1d2;
+  border-color: rgba(201, 164, 92, 0.4);
+  --paper: #1d1a16;
+  --ink: #e8e1d2;
+  --accent: #c9a45c;
+  --line: rgba(201, 164, 92, 0.2);
+  --muted: #a89f8f;
+}
+
+body[data-reader='bailey'].night .page h2,
+body[data-reader='bailey'].night .page p,
+body[data-reader='bailey'].night .pointcard p {
+  color: #e8e1d2;
+}
+
+body[data-reader='bailey'].night .page h2::after,
+body[data-reader='bailey'].night .plabel {
+  color: #c9a45c;
+}
+
+body[data-reader='bailey'].night .ponder-box {
+  border-top-color: rgba(201, 164, 92, 0.28);
+  color: #a89f8f;
+}
+
+/* ---------- Luxury family: .app / .leaf / .pager / .toc-panel ---------- */
+
+body[data-reader='luxury'] {
+  background:
+    radial-gradient(1000px 480px at 50% -8%, rgba(201, 162, 39, 0.12), transparent 60%),
+    var(--sn-ink) !important;
+  color: var(--sn-text);
+  font-family: var(--sn-read);
+}
+
+body[data-reader='luxury'] .app {
+  max-width: 1080px;
+  padding: 28px 24px 80px;
+}
+
+body[data-reader='luxury'] .brand h1 {
+  font-family: var(--sn-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--sn-gold-pale);
+}
+
+body[data-reader='luxury'] .brand p {
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+body[data-reader='luxury'] .brand .glyph {
+  background: radial-gradient(circle at 35% 30%, var(--sn-gold-pale) 0%, var(--sn-gold) 52%, #6b520f 100%);
+  box-shadow: 0 0 26px rgba(201, 162, 39, 0.35), inset 0 0 6px rgba(255, 255, 255, 0.35);
+  color: var(--sn-ink);
+  font-family: var(--sn-display);
+}
+
+body[data-reader='luxury'] .progress-wrap {
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+/* Some luxury readers put the progress strip + buttons in an inline nowrap
+   flex row, which overflows narrow screens. */
+body[data-reader='luxury'] header.top > div,
+body[data-reader='luxury'] .progress-wrap {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+body[data-reader='luxury'] .progress-bar {
+  max-width: 100%;
+}
+
+body[data-reader='luxury'] .progress-bar {
+  background: var(--sn-panel-2);
+  box-shadow: inset 0 1px 2px #000;
+}
+
+body[data-reader='luxury'] .progress-fill {
+  background: linear-gradient(90deg, var(--sn-gold), var(--sn-gold-pale));
+}
+
+body[data-reader='luxury'] .action-btn {
+  padding: 0.6rem 0.9rem;
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-gold-light);
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+
+body[data-reader='luxury'] .action-btn:hover {
+  background: var(--sn-panel-2);
+  border-color: var(--sn-gold);
+  color: var(--sn-gold-pale);
+  transform: none;
+}
+
+body[data-reader='luxury'] .action-btn.active {
+  background: rgba(201, 162, 39, 0.16);
+  border-color: var(--sn-gold);
+}
+
+body[data-reader='luxury'] .search-bar,
+body[data-reader='luxury'] .notes-panel {
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--sn-text);
+}
+
+body[data-reader='luxury'] .search-bar input {
+  background: var(--sn-ink);
+  border: 1px solid var(--sn-hair-soft);
+  border-radius: 0;
+  color: var(--sn-text);
+  font-family: var(--sn-read);
+}
+
+body[data-reader='luxury'] .search-bar input:focus {
+  border-color: var(--sn-gold);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.2);
+}
+
+body[data-reader='luxury'] .search-bar .sbtn {
+  background: transparent;
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-gold-light);
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body[data-reader='luxury'] .search-bar .sbtn:hover {
+  background: rgba(201, 162, 39, 0.12);
+}
+
+body[data-reader='luxury'] mark.search-hit {
+  background: var(--sn-gold);
+  color: var(--sn-ink);
+}
+
+body[data-reader='luxury'] .leaf {
+  padding: clamp(1.7rem, 4vw, 3.3rem);
+  background: var(--sn-parchment);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 0;
+  box-shadow: 0 60px 130px -60px #000;
+  color: var(--sn-parchment-ink);
+  --ink: var(--sn-parchment-ink);
+  --ink-soft: var(--sn-parchment-muted);
+  --gold: var(--sn-parchment-gold);
+  --gold-soft: #c9a227;
+  --teal: var(--sn-parchment-gold);
+  --card: var(--sn-parchment);
+  --border: rgba(59, 47, 35, 0.2);
+  --parchment-2: #ebe0c9;
+}
+
+body[data-reader='luxury'] .leaf::before {
+  inset: 12px;
+  border: 1px solid rgba(122, 92, 18, 0.3);
+  border-radius: 0;
+}
+
+body[data-reader='luxury'] .leaf h2.page-title {
+  margin-bottom: 1.4rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(122, 92, 18, 0.45);
+  font-family: var(--sn-display);
+  font-size: clamp(1.8rem, 3.6vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #2e2519;
+}
+
+body[data-reader='luxury'] .leaf h2.page-title::after {
+  content: '✦';
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.55em;
+  color: #a9852a;
+}
+
+body[data-reader='luxury'] .leaf .content p {
+  font-family: var(--sn-read);
+  font-size: 1.12rem;
+  line-height: 1.85;
+  color: var(--sn-parchment-ink);
+}
+
+body[data-reader='luxury'] .leaf .content h3.subhead {
+  font-family: var(--sn-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='luxury'] .eyebrow {
+  font-family: var(--sn-label);
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='luxury'] .section-pill {
+  top: -11px;
+  left: 40px;
+  padding: 0.35rem 0.9rem;
+  background: var(--sn-ink);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 0;
+  color: var(--sn-gold-light);
+  font-family: var(--sn-label);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  box-shadow: none;
+}
+
+body[data-reader='luxury'] .book-title {
+  color: #2e2519;
+}
+
+body[data-reader='luxury'] .book-authors {
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='luxury'] .dropcap {
+  color: var(--sn-parchment-gold);
+}
+
+body[data-reader='luxury'] .figure-card {
+  background: #ebe0c9;
+  border: 1px solid rgba(122, 92, 18, 0.25);
+  border-radius: 0;
+}
+
+body[data-reader='luxury'] nav.pager {
+  background: linear-gradient(180deg, rgba(11, 11, 12, 0), var(--sn-ink) 40%);
+}
+
+body[data-reader='luxury'] .pager-btn {
+  padding: 0.8rem 1.2rem;
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  color: var(--sn-text);
+  font-family: var(--sn-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+
+body[data-reader='luxury'] .pager-btn:hover:not(:disabled) {
+  border-color: var(--sn-gold);
+  color: var(--sn-gold-pale);
+  transform: none;
+}
+
+body[data-reader='luxury'] .pager-btn.next {
+  background: var(--sn-gold);
+  border: 1px solid var(--sn-gold);
+  color: var(--sn-ink);
+}
+
+body[data-reader='luxury'] .folio {
+  font-family: var(--sn-display);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  color: var(--sn-muted);
+}
+
+body[data-reader='luxury'] .folio .halo {
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.3) 0%, transparent 70%);
+}
+
+body[data-reader='luxury'] .toc-panel {
+  background: var(--sn-panel);
+  border-left: 1px solid var(--sn-hair);
+  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.8);
+}
+
+body[data-reader='luxury'] .toc-panel h2 {
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--sn-hair);
+  font-family: var(--sn-display);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='luxury'] .toc-item {
+  color: var(--sn-text);
+  font-family: var(--sn-read);
+}
+
+body[data-reader='luxury'] .toc-item:hover {
+  background: var(--sn-panel-2);
+}
+
+body[data-reader='luxury'] .toc-item.active {
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.16), transparent);
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='luxury'] .toc-close,
+body[data-reader='luxury'] .float-nav {
+  color: var(--sn-gold-light);
+}
+
+body[data-reader='luxury'] .float-nav {
+  background: rgba(20, 20, 22, 0.92);
+  border: 1px solid var(--sn-hair);
+  border-radius: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+body[data-reader='luxury'] .float-nav:hover {
+  background: var(--sn-panel-2);
+  border-color: var(--sn-gold);
+}
+
+body[data-reader='luxury'] .float-nav.next {
+  background: var(--sn-panel);
+  border-color: var(--sn-gold);
+}
+
+body[data-reader='luxury'] .scrim {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+body[data-reader='luxury'] .toast {
+  background: var(--sn-parchment);
+  color: var(--sn-parchment-ink);
+  border-radius: 0;
+  font-family: var(--sn-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Shared responsive pass ---------- */
+
+@media (max-width: 900px) {
+  body[data-reader='simple'] {
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  body[data-reader='simple'] #sidebar {
+    width: 100%;
+    height: 118px;
+    flex: 0 0 auto;
+    padding: 0.5rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--sn-hair);
+  }
+
+  body[data-reader='simple'] #sidelist {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+
+  body[data-reader='simple'] .sideitem {
+    min-width: 220px;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--sn-hair-soft);
+    font-size: 0.82rem;
+  }
+
+  body[data-reader='simple'] .sideitem.active {
+    box-shadow: inset 2px 0 0 var(--sn-gold);
+  }
+
+  body[data-reader='simple'] .tabs {
+    overflow-x: auto;
+    padding: 0 0.5rem;
+  }
+
+  body[data-reader='simple'] .tabs button {
+    padding: 0.85rem 0.7rem;
+    white-space: nowrap;
+  }
+
+  body[data-reader='simple'] #content {
+    padding: 1.1rem 0.75rem 3rem;
+  }
+
+  body[data-reader='simple'] #fullwrap,
+  body[data-reader='simple'] #keywrap,
+  body[data-reader='simple'] #sumwrap,
+  body[data-reader='simple'] #noteswrap {
+    padding: 1.4rem 1.1rem;
+    font-size: 1rem;
+  }
+
+  body[data-reader='bailey'] .bar,
+  body[data-reader='bailey'] .subbar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  body[data-reader='bailey'] .layout {
+    flex-direction: column;
+  }
+
+  body[data-reader='bailey'] aside {
+    position: static;
+    width: 100%;
+    flex: 0 0 auto;
+    height: auto;
+    padding: 0.6rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--sn-hair);
+  }
+
+  body[data-reader='bailey'] aside h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  body[data-reader='bailey'] #sidelist {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+
+  body[data-reader='bailey'] .sideitem {
+    min-width: 210px;
+    border: 1px solid var(--sn-hair-soft);
+    padding: 0.5rem 0.6rem;
+  }
+
+  body[data-reader='bailey'] main {
+    padding: 1rem 0.8rem 3rem;
+  }
+
+  body[data-reader='bailey'] .tabs {
+    position: static;
+    overflow-x: auto;
+  }
+
+  body[data-reader='bailey'] .tabs button {
+    white-space: nowrap;
+  }
+
+  body[data-reader='bailey'] .page,
+  body[data-reader='bailey'] .pointcard {
+    padding: 1.4rem 1.1rem;
+  }
+
+  body[data-reader='luxury'] .app {
+    padding: 18px 14px 90px;
+  }
+
+  body[data-reader='luxury'] .brand h1 {
+    font-size: 1.25rem;
+  }
+
+  body[data-reader='luxury'] .leaf {
+    padding: 1.6rem 1.1rem;
+  }
+
+  body[data-reader='luxury'] .section-pill {
+    left: 22px;
+  }
+
+  body[data-reader='luxury'] nav.pager {
+    gap: 0.5rem;
+    padding-top: 12px;
+  }
+
+  body[data-reader='luxury'] .pager-btn {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.55rem;
+  }
+
+  body[data-reader='luxury'] .folio {
+    font-size: 0.8rem;
+  }
+}
+
+/* The luxury grid justifies every content paragraph, which beats the
+   title-page classes' own `text-align: center` on specificity. */
+body[data-reader='luxury'] .leaf .content p.pub-line,
+body[data-reader='luxury'] .leaf .content p.pub-house {
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  body[data-reader='simple'] .tabs button,
+  body[data-reader='bailey'] .tabs button {
+    padding: 0.8rem 0.45rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  body[data-reader='simple'] .tabs,
+  body[data-reader='bailey'] .tabs {
+    padding: 0;
+  }
+}

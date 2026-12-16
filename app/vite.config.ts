@@ -30,8 +30,8 @@ export default defineConfig(({ command }) => {
           short_name: "Spiritual Library",
           description:
             "A curated digital library of spiritual and theosophical texts. Read, track progress, and explore ageless wisdom teachings.",
-          theme_color: "#f6efe3",
-          background_color: "#f6efe3",
+          theme_color: "#0B0B0C",
+          background_color: "#0B0B0C",
           display: "standalone",
           orientation: "portrait-primary",
           scope: "./",
@@ -59,6 +59,7 @@ export default defineConfig(({ command }) => {
                 sameOrigin &&
                 (url.pathname.endsWith(".html") ||
                   url.pathname.endsWith(".pdf") ||
+                  url.pathname.endsWith(".css") ||
                   url.pathname.includes("/assets/") ||
                   url.pathname.endsWith("notes-index.json")),
               handler: "NetworkFirst",
@@ -77,6 +78,21 @@ export default defineConfig(({ command }) => {
               options: {
                 cacheName: "spiritual-library-images",
                 expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 90 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Web fonts: stylesheet revalidates, font files are immutable.
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "spiritual-library-font-styles" },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "spiritual-library-fonts",
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },

@@ -333,8 +333,9 @@ nav.pager {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+  <link rel="stylesheet" href="reader-theme.css">
 </head>
-<body>
+<body data-reader="luxury">
 
 <div class="app">
   <!-- Top Header -->
@@ -749,7 +750,7 @@ nav.pager {
   function render(){
     const p = PAGES[current];
     document.getElementById('section-pill').textContent = p.section || 'Sacred Text';
-    document.getElementById('eyebrow').textContent = `The Serpent Power &mdash; Section ${current + 1} of ${PAGES.length}`;
+    document.getElementById('eyebrow').textContent = `The Serpent Power — Section ${current + 1} of ${PAGES.length}`;
     document.getElementById('page-title').innerHTML = p.label;
     document.getElementById('content').innerHTML = p.html;
 

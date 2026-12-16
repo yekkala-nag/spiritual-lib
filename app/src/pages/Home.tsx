@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowUpDown,
   BookMarked,
@@ -25,17 +25,13 @@ import {
 
 import { fetchRemoteBooks, fetchRemoteShelf, syncRemoteShelf } from '@/lib/library-store'
 import type { Book, NoteItem } from '@/types/library'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
 import {
   Select,
   SelectContent,
@@ -46,6 +42,47 @@ import {
 
 type ProgressFilter = 'all' | 'unread' | 'reading' | 'finished'
 type SortOption = 'featured' | 'rating' | 'title' | 'newest' | 'oldest'
+
+const PROGRESS_FILTERS: { value: ProgressFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread' },
+  { value: 'reading', label: 'Reading' },
+  { value: 'finished', label: 'Finished' },
+]
+
+function IconAction({
+  label,
+  children,
+  onClick,
+  href,
+  active = false,
+}: {
+  label: string
+  children: ReactNode
+  onClick?: () => void
+  href?: string
+  active?: boolean
+}) {
+  const className = `flex h-8 w-8 shrink-0 items-center justify-center border transition ${
+    active
+      ? 'border-[#C9A227] bg-[#C9A227]/15 text-[#E8C87A]'
+      : 'border-[#C9A227]/25 text-[#9A948A] hover:border-[#C9A227]/60 hover:text-[#E8C87A]'
+  }`
+
+  if (href) {
+    return (
+      <a href={href} download title={label} aria-label={label} className={className}>
+        {children}
+      </a>
+    )
+  }
+
+  return (
+    <button type="button" onClick={onClick} title={label} aria-label={label} className={className}>
+      {children}
+    </button>
+  )
+}
 
 const BOOKS: Book[] = [
   {
@@ -567,7 +604,7 @@ function Home() {
       doc?.getElementById('prevBtn')?.click()
       doc?.getElementById('prev')?.click()
       doc?.getElementById('float-prev')?.click()
-    } catch (_) {}
+    } catch { /* ignore */ }
   }
 
   const handleNextPage = () => {
@@ -582,7 +619,7 @@ function Home() {
       doc?.getElementById('nextBtn')?.click()
       doc?.getElementById('next')?.click()
       doc?.getElementById('float-next')?.click()
-    } catch (_) {}
+    } catch { /* ignore */ }
   }
 
   const handleOpenReaderSearch = () => {
@@ -595,7 +632,7 @@ function Home() {
       doc?.getElementById('search-toggle')?.click()
       doc?.getElementById('searchBtn')?.click()
       doc?.getElementById('search-btn')?.click()
-    } catch (_) {}
+    } catch { /* ignore */ }
   }
 
   const toggleFullWindow = () => {
@@ -608,7 +645,7 @@ function Home() {
         if (doc) {
           doc.body.classList.toggle('full-window', next)
         }
-      } catch (_) {}
+      } catch { /* ignore */ }
       return next
     })
   }
@@ -801,435 +838,711 @@ function Home() {
     setSort('featured')
   }
 
+  const dateLabel = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  })
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const featured = continueBooks[0] ?? books[0]
+  const featuredProgress = featured ? progress[featured.id] ?? 0 : 0
+  const toolbarButton =
+    'flex h-8 items-center gap-1.5 border border-[#C9A227]/25 bg-transparent px-2.5 font-label text-[10px] uppercase tracking-[0.14em] text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A]'
+
+  function scrollToId(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f6efe3] text-stone-950">
-      <section className="relative border-b border-stone-200/80 bg-[radial-gradient(circle_at_top_left,#d9f0ee,transparent_32%),linear-gradient(135deg,#fff7ed_0%,#f5ead6_45%,#e7dcc5_100%)]">
-        <div className="absolute inset-x-0 top-0 h-40 bg-[linear-gradient(90deg,rgba(18,60,60,0.08)_1px,transparent_1px)] bg-[size:56px_100%]" />
-        <div className="relative mx-auto flex max-w-7xl flex-col gap-10 px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
-          <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-950 text-teal-100 shadow-lg shadow-stone-900/20">
-                <LibraryBig className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-teal-800">Sacred collection</p>
-                <h1 className="text-2xl font-semibold tracking-tight">Spiritual Library</h1>
-              </div>
+    <main className="min-h-screen overflow-x-hidden pb-24 text-[#E9E4D8] lg:pb-0">
+      {/* Icon rail — desktop */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center justify-between border-r border-[#C9A227]/25 bg-[#0B0B0C]/95 py-7 backdrop-blur lg:flex">
+        <div className="flex flex-col items-center gap-8">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#C9A227]/40 bg-[#141416] text-[#E8C87A]">
+            <LibraryBig className="h-5 w-5" />
+          </div>
+          <nav className="flex flex-col items-center gap-1.5" aria-label="Library sections">
+            <button
+              type="button"
+              onClick={() => scrollToId('collection')}
+              title="The collection"
+              aria-label="Jump to the collection"
+              className="flex h-11 w-11 items-center justify-center border border-[#C9A227]/25 text-[#E8C87A] transition hover:border-[#C9A227]/60"
+            >
+              <BookOpen className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToId('continue')}
+              title="Continue reading"
+              aria-label="Jump to continue reading"
+              className="flex h-11 w-11 items-center justify-center border border-transparent text-[#9A948A] transition hover:border-[#C9A227]/40 hover:text-[#E8C87A]"
+            >
+              <BookMarked className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToId('notes-panel')}
+              title="My notes"
+              aria-label="Jump to my notes"
+              className="flex h-11 w-11 items-center justify-center border border-transparent text-[#9A948A] transition hover:border-[#C9A227]/40 hover:text-[#E8C87A]"
+            >
+              <NotebookPen className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToId('saved-panel')}
+              title="Saved books"
+              aria-label="Jump to saved books"
+              className="flex h-11 w-11 items-center justify-center border border-transparent text-[#9A948A] transition hover:border-[#C9A227]/40 hover:text-[#E8C87A]"
+            >
+              <Bookmark className="h-4 w-4" />
+            </button>
+          </nav>
+        </div>
+        <div className="flex flex-col items-center gap-4">
+          <button
+            type="button"
+            onClick={resetLibrary}
+            title="Reset reading state"
+            aria-label="Reset reading state"
+            className="flex h-9 w-9 items-center justify-center text-[#9A948A] transition hover:text-[#E8C87A]"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
+          <span aria-hidden="true" className="font-display text-lg text-[#C9A227]/60">
+            ✦
+          </span>
+        </div>
+      </aside>
+
+      <div className="lg:pl-[76px]">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
+          {/* Greeting */}
+          <header className="flex flex-col gap-6 pb-8 pt-8 sm:flex-row sm:items-end sm:justify-between lg:pt-12">
+            <div>
+              <p className="font-label text-[10px] uppercase tracking-[0.38em] text-[#C9A227]">
+                The Spiritual Library
+              </p>
+              <h1 className="mt-3 font-display text-[2.9rem] leading-[0.92] text-[#F5E3B3] sm:text-6xl lg:text-7xl">
+                {greeting}.
+              </h1>
+              <p className="mt-4 max-w-xl font-read text-lg leading-7 text-[#9A948A]">
+                A quiet room for the ageless wisdom. Pick up where you left off, or open a new tome.
+              </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               {syncing && (
-                <Badge variant="outline" className="border-stone-300 bg-white/70 text-stone-500">
+                <span className="flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-[#C9A227]">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Syncing…
-                </Badge>
+                  Syncing
+                </span>
               )}
-              <Button variant="outline" className="border-stone-300 bg-white/70" onClick={resetLibrary}>
-                <RotateCcw className="h-4 w-4" />
-                Reset reading
-              </Button>
+              <span className="hidden whitespace-nowrap font-label text-[9px] uppercase tracking-[0.22em] text-[#9A948A] sm:block">
+                {dateLabel}
+              </span>
+              <button
+                type="button"
+                onClick={resetLibrary}
+                className="flex items-center gap-2 border border-[#C9A227]/25 px-3 py-2 font-label text-[9px] uppercase tracking-[0.2em] text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] lg:hidden"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset
+              </button>
             </div>
           </header>
 
-          <div className="grid items-end gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="space-y-6">
-              <Badge className="w-fit border-teal-300 bg-teal-50 px-3 py-1 text-teal-900 hover:bg-teal-50" variant="outline">
-                <Sparkles className="h-3.5 w-3.5" />
-                Built for reading, not just shelving
-              </Badge>
-              <div className="space-y-4">
-                <h2 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.06em] text-stone-950 sm:text-6xl lg:text-7xl">
-                  Open a book and keep going.
-                </h2>
-                <p className="max-w-2xl text-lg leading-8 text-stone-700">
-                  Track progress, save books for later, and continue reading in a focused reader. Your reading state syncs to Supabase after setup.
-                </p>
+          {/* Featured tome */}
+          {featured && (
+            <section className="relative overflow-hidden border border-[#C9A227]/25 bg-[#141416]">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(201,162,39,0.14),transparent_45%),linear-gradient(120deg,#141416_0%,#0B0B0C_100%)]" />
+              <div className="relative grid gap-8 p-6 sm:p-10 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-10">
+                <div>
+                  <div className="flex items-center gap-3 font-label text-[9px] uppercase tracking-[0.3em] text-[#C9A227]">
+                    <span>{featured.genre}</span>
+                    <span className="h-px w-8 bg-[#C9A227]/50" />
+                    <span>Featured tome</span>
+                  </div>
+                  <h2 className="mt-5 font-display text-4xl leading-[1.03] text-[#F5E3B3] sm:text-5xl">
+                    {featured.title}
+                  </h2>
+                  <p className="mt-2 font-read text-lg italic text-[#9A948A]">
+                    {featured.author} · {featured.year}
+                  </p>
+                  <p className="mt-5 max-w-xl font-read text-base leading-7 text-[#CFC9BC] line-clamp-3">
+                    {featured.description}
+                  </p>
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <Button
+                      onClick={() => setReadingBookId(featured.id)}
+                      className="h-10 rounded-none bg-[#C9A227] px-5 font-label text-[10px] uppercase tracking-[0.2em] text-[#0B0B0C] hover:bg-[#E8C87A]"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      {featuredProgress > 0 ? 'Resume' : 'Read now'}
+                    </Button>
+                    <IconAction
+                      label={
+                        savedIds.has(featured.id)
+                          ? `Remove ${featured.title} from saved books`
+                          : `Save ${featured.title}`
+                      }
+                      onClick={() => toggleSaved(featured.id)}
+                      active={savedIds.has(featured.id)}
+                    >
+                      {savedIds.has(featured.id) ? (
+                        <BookMarked className="h-4 w-4 fill-current" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                    </IconAction>
+                    <span className="flex items-center gap-1.5 font-label text-[10px] tracking-[0.16em] text-[#C9A227]">
+                      <Star className="h-3 w-3 fill-current" />
+                      {featured.rating.toFixed(1)}
+                    </span>
+                    {featuredProgress > 0 && (
+                      <span className="font-label text-[9px] uppercase tracking-[0.2em] text-[#9A948A]">
+                        {featuredProgress}% read
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="relative mx-auto w-full max-w-[300px]">
+                  <div className="absolute -inset-4 bg-[radial-gradient(circle,rgba(201,162,39,0.18),transparent_68%)] blur-xl" />
+                  <div className="relative border border-[#C9A227]/40 p-2">
+                    <div
+                      className="relative aspect-[3/4] w-full overflow-hidden"
+                      style={{ background: featured.cover }}
+                    >
+                      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.06),rgba(11,11,12,0.55))]" />
+                      <div className="absolute inset-3 border border-white/20" />
+                      <div className="absolute inset-0 flex flex-col items-center justify-between p-6 text-center text-white">
+                        <span className="font-label text-[8px] uppercase tracking-[0.3em] text-white/70">
+                          {featured.genre}
+                        </span>
+                        <span className="font-display text-5xl tracking-[0.08em] text-white/95">
+                          {getInitials(featured.title)}
+                        </span>
+                        <span className="font-display text-lg leading-tight text-white/95">
+                          {featured.title}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            <Card className="overflow-hidden rounded-[32px] border-stone-200 bg-white/75 py-0 shadow-[0_24px_80px_rgba(18,60,60,0.16)] backdrop-blur">
-              <CardContent className="grid gap-0 p-0 sm:grid-cols-[0.9fr_1.1fr]">
-                <div className="relative min-h-64 overflow-hidden bg-stone-950 p-6 text-white">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(74,133,133,0.5),transparent_30%),radial-gradient(circle_at_20%_80%,rgba(147,197,253,0.28),transparent_32%)]" />
-                  <div className="relative flex h-full flex-col justify-between">
-                    <Badge className="w-fit bg-white/15 text-white hover:bg-white/15">Now reading</Badge>
-                    <div>
-                      <p className="text-sm uppercase tracking-[0.3em] text-teal-200">Featured book</p>
-                      <h3 className="mt-3 text-3xl font-semibold leading-tight">Ponder on This</h3>
-                      <p className="mt-3 max-w-xs text-sm leading-6 text-stone-200">
-                        Ageless Wisdom teachings with topics, key points, summaries, notes, and bookmarks.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid gap-4 p-6">
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="rounded-2xl bg-teal-50 p-4">
-                      <p className="text-2xl font-semibold">{books.length}</p>
-                      <p className="text-xs text-stone-500">Books</p>
-                    </div>
-                    <div className="rounded-2xl bg-amber-50 p-4">
-                      <p className="text-2xl font-semibold">{readingCount}</p>
-                      <p className="text-xs text-stone-500">Reading</p>
-                    </div>
-                    <div className="rounded-2xl bg-emerald-50 p-4">
-                      <p className="text-2xl font-semibold">{finishedCount}</p>
-                      <p className="text-xs text-stone-500">Finished</p>
-                    </div>
-                  </div>
-                  <div className="rounded-3xl border border-stone-200 bg-stone-50 p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <BookOpen className="h-5 w-5 text-teal-700" />
-                        <p className="font-medium">Library progress</p>
-                      </div>
-                      <p className="text-sm font-semibold text-teal-800">{averageProgress}%</p>
-                    </div>
-                    <Progress value={averageProgress} className="mt-4 h-3 bg-teal-100" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_360px] lg:px-10">
-        <div className="space-y-6">
-          <Card className="rounded-[28px] border-stone-200 bg-white/85 shadow-sm">
-            <CardContent className="grid gap-4 p-5 lg:grid-cols-[1fr_180px_190px]">
-              <label className="relative block">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                <Input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search title, author, genre, or theme..."
-                  className="h-12 rounded-2xl border-stone-200 bg-white pl-10"
-                />
-              </label>
-
-              <Select value={progressFilter} onValueChange={(value) => setProgressFilter(value as ProgressFilter)}>
-                <SelectTrigger className="h-12 w-full rounded-2xl border-stone-200 bg-white">
-                  <SelectValue placeholder="Reading state" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All books</SelectItem>
-                  <SelectItem value="unread">Unread</SelectItem>
-                  <SelectItem value="reading">Reading</SelectItem>
-                  <SelectItem value="finished">Finished</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={sort} onValueChange={(value) => setSort(value as SortOption)}>
-                <SelectTrigger className="h-12 w-full rounded-2xl border-stone-200 bg-white">
-                  <ArrowUpDown className="h-4 w-4" />
-                  <SelectValue placeholder="Sort" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="featured">Featured</SelectItem>
-                  <SelectItem value="rating">Highest rated</SelectItem>
-                  <SelectItem value="title">Title A-Z</SelectItem>
-                  <SelectItem value="newest">Newest first</SelectItem>
-                  <SelectItem value="oldest">Oldest first</SelectItem>
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
-
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {genreOptions.map((option) => (
-              <Button
-                key={option}
-                variant={genre === option ? 'default' : 'outline'}
-                className={
-                  genre === option
-                    ? 'rounded-full bg-stone-950 text-white hover:bg-stone-800'
-                    : 'rounded-full border-stone-300 bg-white/80 text-stone-700 hover:bg-white'
-                }
-                onClick={() => setGenre(option)}
-              >
-                {option}
-              </Button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Books</h2>
-              <p className="text-sm text-stone-600">
-                Showing {filteredBooks.length} of {books.length} books
-              </p>
-            </div>
-            {readingCount > 0 && (
-              <Badge variant="outline" className="border-teal-300 bg-teal-50 text-teal-900">
-                <BookOpen className="h-3.5 w-3.5" />
-                {readingCount} in progress
-              </Badge>
-            )}
-          </div>
-
-          {filteredBooks.length === 0 ? (
-            <Card className="rounded-[28px] border-dashed border-stone-300 bg-white/70">
-              <CardContent className="flex min-h-72 flex-col items-center justify-center gap-3 p-10 text-center">
-                <BookOpen className="h-10 w-10 text-stone-400" />
-                <h3 className="text-xl font-semibold">No books matched</h3>
-                <p className="max-w-md text-sm leading-6 text-stone-600">
-                  Try clearing the search or choosing a different reading state.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {filteredBooks.map((book) => {
-                const value = progress[book.id] ?? 0
-                const isFinished = value >= 100
-                const isReading = value > 0 && !isFinished
-                const isSaved = savedIds.has(book.id)
-
-                return (
-                  <Card
-                    key={book.id}
-                    className="group overflow-hidden rounded-[28px] border-stone-200 bg-white py-0 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(18,60,60,0.14)]"
-                  >
-                    <div className="relative h-56 overflow-hidden" style={{ background: book.cover }}>
-                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.34),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.12),transparent_40%)]" />
-                      <div className="absolute left-5 top-5 flex h-24 w-20 rotate-[-4deg] items-center justify-center rounded-md border border-white/30 bg-white/15 text-3xl font-semibold text-white shadow-2xl backdrop-blur-sm transition duration-300 group-hover:rotate-0">
-                        {getInitials(book.title)}
-                      </div>
-                      <div className="absolute bottom-4 left-5 right-5 text-white">
-                        <p className="text-xs uppercase tracking-[0.24em] text-white/75">{book.genre}</p>
-                        <h3 className="mt-1 line-clamp-2 text-2xl font-semibold leading-tight">{book.title}</h3>
-                      </div>
-                    </div>
-
-                    <CardContent className="flex flex-1 flex-col gap-4 p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-medium text-stone-900">{book.author}</p>
-                          <p className="text-sm text-stone-500">
-                            {book.year} · {book.pages} pages
-                          </p>
-                        </div>
-                        <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900">
-                          <Star className="h-3.5 w-3.5 fill-current" />
-                          {book.rating.toFixed(1)}
-                        </Badge>
-                      </div>
-
-                      <p className="line-clamp-3 text-sm leading-6 text-stone-600">{book.description}</p>
-
-                      <div className="space-y-2 rounded-2xl bg-stone-50 p-3">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="font-medium text-stone-700">
-                            {isFinished ? 'Finished' : isReading ? 'Reading' : 'Unread'}
-                          </span>
-                          <span className="text-stone-500">{value}%</span>
-                        </div>
-                        <Progress value={value} className="h-2 bg-teal-100" />
-                      </div>
-
-                      <div className="mt-auto flex gap-2">
-                        <Button
-                          className="flex-1 rounded-2xl bg-teal-800 text-white hover:bg-teal-900"
-                          onClick={() => setReadingBookId(book.id)}
-                          aria-label={`Open ${book.title} in reader`}
-                        >
-                          <BookOpen className="h-4 w-4" />
-                          Read
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="rounded-2xl border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-                          onClick={() => advanceProgress(book.id)}
-                          aria-label={isFinished ? `Restart ${book.title}` : `Advance ${book.title} progress`}
-                        >
-                          {isFinished ? (
-                            <>
-                              <Undo2 className="h-4 w-4" />
-                              Restart
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle2 className="h-4 w-4" />
-                              {value === 0 ? 'Start' : '+10%'}
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          asChild
-                          aria-label={`Download ${book.title}`}
-                          className="rounded-2xl border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
-                        >
-                          <a href={(book.readerUrl ?? '').replace(/\.html$/, '.pdf')} download title={`Download ${book.title} as PDF`}>
-                            <Download className="h-4 w-4" />
-                          </a>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={isSaved ? `Remove ${book.title} from saved books` : `Save ${book.title}`}
-                          className={
-                            isSaved
-                              ? 'rounded-2xl border-teal-300 bg-teal-100 text-teal-900 hover:bg-teal-200'
-                              : 'rounded-2xl border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
-                          }
-                          onClick={() => toggleSaved(book.id)}
-                        >
-                          {isSaved ? <BookMarked className="h-4 w-4 fill-current" /> : <Bookmark className="h-4 w-4" />}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )
-              })}
-            </div>
+            </section>
           )}
-        </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
-          <Card className="rounded-[28px] border-stone-200 bg-white/90 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <BookMarked className="h-5 w-5 text-teal-700" />
-                My reading
-              </CardTitle>
-              <CardDescription>Saved books and progress, synced to Supabase after setup.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-stone-500">Continue reading</p>
-                  <Badge variant="secondary">{continueBooks.length}</Badge>
-                </div>
-                {continueBooks.length === 0 ? (
-                  <p className="rounded-2xl bg-stone-50 p-4 text-sm leading-6 text-stone-600">
-                    Start a book and it will appear here with your progress.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {continueBooks.map((book) => (
-                      <div key={book.id} className="rounded-2xl border border-teal-200 bg-teal-50 p-3">
-                        <div className="flex items-center gap-3">
-                          <div className="h-12 w-10 rounded-md" style={{ background: book.cover }} />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{book.title}</p>
-                            <p className="text-xs text-teal-800">{progress[book.id] ?? 0}% complete</p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="outline"
-                          className="mt-3 w-full rounded-xl border-teal-300 bg-white/70 text-teal-900 hover:bg-white"
-                          onClick={() => setReadingBookId(book.id)}
-                        >
-                          Continue
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-stone-500">Saved for later</p>
-                  <Badge variant="secondary">{savedBooks.length}</Badge>
-                </div>
-                {savedBooks.length === 0 ? (
-                  <p className="rounded-2xl bg-stone-50 p-4 text-sm leading-6 text-stone-600">
-                    Tap the bookmark on any book to keep it here.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {savedBooks.map((book) => (
-                      <div key={book.id} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-3">
-                        <div className="h-12 w-10 rounded-md" style={{ background: book.cover }} />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{book.title}</p>
-                          <p className="truncate text-xs text-stone-500">{book.author}</p>
-                        </div>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Remove ${book.title}`} onClick={() => toggleSaved(book.id)}>
-                          <Undo2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-[28px] border-stone-200 bg-white/90 shadow-sm">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-3">
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <NotebookPen className="h-5 w-5 text-teal-700" />
-                  My notes
-                </CardTitle>
-                {notes.length > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-stone-500 hover:text-stone-800"
-                    onClick={clearNotes}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Clear all
-                  </Button>
-                )}
-              </div>
-              <CardDescription>
-                Passages you save while reading. Select any text inside a book and tap “Add to my note”.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {notes.length === 0 ? (
-                <p className="rounded-2xl bg-stone-50 p-4 text-sm leading-6 text-stone-600">
-                  No notes yet. Open any book, highlight a passage, and choose{' '}
-                  <span className="font-medium text-stone-800">📝 Add to my note</span> from the selection tooltip — it will appear here.
+          {/* Numbers */}
+          <section className="mt-8 grid grid-cols-3 divide-x divide-[#C9A227]/20 border-y border-[#C9A227]/20 py-5">
+            {[
+              { value: books.length, label: 'Tomes' },
+              { value: readingCount, label: 'In progress' },
+              { value: finishedCount, label: 'Finished' },
+            ].map((stat) => (
+              <div key={stat.label} className="px-3 first:pl-0 last:pr-0 sm:px-8">
+                <p className="font-display text-4xl leading-none text-[#E8C87A] sm:text-5xl">
+                  {String(stat.value).padStart(2, '0')}
                 </p>
+                <p className="mt-2 font-label text-[9px] uppercase tracking-[0.24em] text-[#9A948A]">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </section>
+
+          {/* Continue shelf */}
+          <section id="continue" className="mt-10 scroll-mt-6">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="font-label text-[9px] uppercase tracking-[0.3em] text-[#C9A227]">
+                  The reading desk
+                </p>
+                <h2 className="mt-2 font-display text-3xl leading-none text-[#F5E3B3] sm:text-4xl">
+                  Continue
+                </h2>
+              </div>
+              <span className="font-label text-[9px] uppercase tracking-[0.2em] text-[#9A948A]">
+                {continueBooks.length} open
+              </span>
+            </div>
+
+            <div className="sn-shelf mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+              {continueBooks.length === 0 ? (
+                <div className="flex min-w-full flex-col items-start justify-between gap-4 border border-dashed border-[#C9A227]/25 p-6 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-display text-xl text-[#E9E4D8]">Nothing open just yet.</p>
+                    <p className="mt-1 font-read text-sm text-[#9A948A]">
+                      Begin a tome and it will wait for you here, exactly where you stopped.
+                    </p>
+                  </div>
+                  {featured && (
+                    <Button
+                      onClick={() => setReadingBookId(featured.id)}
+                      className="h-9 shrink-0 rounded-none border border-[#C9A227]/40 bg-transparent px-4 font-label text-[9px] uppercase tracking-[0.2em] text-[#E8C87A] hover:bg-[#C9A227]/10"
+                    >
+                      Begin with {featured.title.split(' ').slice(0, 2).join(' ')}
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </div>
               ) : (
-                <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
-                  {notes.map((note) => (
-                    <div key={note.id} className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-stone-900">{note.book}</p>
-                          <p className="truncate text-xs text-amber-800">
-                            {note.page ? `${note.page} · ` : ''}{formatNoteDate(note.ts)}
+                continueBooks.map((book) => {
+                  const value = progress[book.id] ?? 0
+                  return (
+                    <div
+                      key={book.id}
+                      className="min-w-[264px] max-w-[300px] flex-1 snap-start border border-[#C9A227]/20 bg-[#141416] p-4"
+                    >
+                      <div className="flex gap-4">
+                        <div
+                          className="h-24 w-[68px] shrink-0 border border-[#C9A227]/25"
+                          style={{ background: book.cover }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-label text-[8px] uppercase tracking-[0.22em] text-[#C9A227]">
+                            {book.genre}
+                          </p>
+                          <h3 className="mt-1 line-clamp-2 font-display text-lg leading-tight text-[#E9E4D8]">
+                            {book.title}
+                          </h3>
+                          <p className="mt-1 truncate font-read text-xs text-[#9A948A]">{book.author}</p>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between font-label text-[9px] uppercase tracking-[0.18em] text-[#9A948A]">
+                        <span>{value}% read</span>
+                        <span>{book.pages} pp</span>
+                      </div>
+                      <div className="mt-2 h-px w-full bg-[#C9A227]/20">
+                        <div className="h-px bg-[#E8C87A]" style={{ width: `${value}%` }} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setReadingBookId(book.id)}
+                        className="mt-4 flex w-full items-center justify-between border border-[#C9A227]/30 px-3 py-2 font-label text-[9px] uppercase tracking-[0.2em] text-[#E8C87A] transition hover:bg-[#C9A227]/10"
+                      >
+                        Continue
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </section>
+
+          {/* Collection */}
+          <section id="collection" className="mt-12 scroll-mt-6 border-t border-[#C9A227]/20 pt-9">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="font-label text-[9px] uppercase tracking-[0.3em] text-[#C9A227]">
+                  The collection
+                </p>
+                <h2 className="mt-2 font-display text-4xl leading-none text-[#F5E3B3] sm:text-5xl">
+                  All tomes
+                </h2>
+                <p className="mt-2 font-read text-sm text-[#9A948A]">
+                  Showing {filteredBooks.length} of {books.length} volumes
+                </p>
+              </div>
+              <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+                <label className="relative flex-1 sm:w-[320px]">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C9A227]/70" />
+                  <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search title, author, theme…"
+                    aria-label="Search the library"
+                    className="h-10 w-full border border-[#C9A227]/25 bg-transparent pl-10 pr-3 font-read text-sm text-[#E9E4D8] placeholder:text-[#9A948A]/70 focus:border-[#C9A227]/60 focus:outline-none"
+                  />
+                </label>
+                <Select value={sort} onValueChange={(value) => setSort(value as SortOption)}>
+                  <SelectTrigger className="h-10 w-full rounded-none border-[#C9A227]/25 bg-transparent font-label text-[10px] uppercase tracking-[0.18em] text-[#9A948A] focus:ring-[#C9A227]/40 sm:w-[190px]">
+                    <ArrowUpDown className="h-3.5 w-3.5 text-[#C9A227]" />
+                    <SelectValue placeholder="Sort" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-none border-[#C9A227]/30 bg-[#141416] text-[#E9E4D8]">
+                    <SelectItem value="featured">Featured</SelectItem>
+                    <SelectItem value="rating">Highest rated</SelectItem>
+                    <SelectItem value="title">Title A–Z</SelectItem>
+                    <SelectItem value="newest">Newest first</SelectItem>
+                    <SelectItem value="oldest">Oldest first</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex w-fit flex-wrap gap-1 border border-[#C9A227]/20 p-1" role="group" aria-label="Reading state">
+                {PROGRESS_FILTERS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={progressFilter === option.value}
+                    onClick={() => setProgressFilter(option.value)}
+                    className={`px-3 py-1.5 font-label text-[9px] uppercase tracking-[0.18em] transition ${
+                      progressFilter === option.value
+                        ? 'bg-[#C9A227] text-[#0B0B0C]'
+                        : 'text-[#9A948A] hover:text-[#E8C87A]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sn-shelf mt-4 flex gap-2 overflow-x-auto pb-2">
+              {genreOptions.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={genre === option}
+                  onClick={() => setGenre(option)}
+                  className={`shrink-0 border px-3 py-1.5 font-label text-[9px] uppercase tracking-[0.16em] transition ${
+                    genre === option
+                      ? 'border-[#C9A227] text-[#F5E3B3]'
+                      : 'border-[#C9A227]/20 text-[#9A948A] hover:border-[#C9A227]/50 hover:text-[#E8C87A]'
+                  }`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+              <div>
+                {filteredBooks.length === 0 ? (
+                  <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 border border-dashed border-[#C9A227]/25 px-6 text-center">
+                    <BookOpen className="h-9 w-9 text-[#C9A227]/60" />
+                    <h3 className="font-display text-2xl text-[#F5E3B3]">No volumes matched</h3>
+                    <p className="max-w-sm font-read text-sm leading-6 text-[#9A948A]">
+                      Try clearing the search or choosing a different reading state.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-9 md:grid-cols-3 xl:grid-cols-4">
+                    {filteredBooks.map((book) => {
+                      const value = progress[book.id] ?? 0
+                      const isFinished = value >= 100
+                      const isSaved = savedIds.has(book.id)
+
+                      return (
+                        <article key={book.id} className="group flex min-w-0 flex-col">
+                          <button
+                            type="button"
+                            onClick={() => setReadingBookId(book.id)}
+                            aria-label={`Open ${book.title} in reader`}
+                            className="relative block w-full overflow-hidden border border-[#C9A227]/20 text-left transition duration-500 hover:border-[#C9A227]/60"
+                          >
+                            <div
+                              className="relative aspect-[3/4] w-full"
+                              style={{ background: book.cover }}
+                            >
+                              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.04),rgba(11,11,12,0.72))]" />
+                              <div className="absolute inset-3 border border-white/15" />
+                              <span className="absolute left-4 top-4 font-label text-[8px] uppercase tracking-[0.22em] text-white/70">
+                                {book.genre}
+                              </span>
+                              <span className="absolute inset-x-4 bottom-4 font-display text-2xl tracking-[0.06em] text-white/90">
+                                {getInitials(book.title)}
+                              </span>
+                              {value > 0 && (
+                                <div className="absolute inset-x-0 bottom-0 h-[2px] bg-black/40">
+                                  <div
+                                    className="h-full bg-[#F5E3B3]"
+                                    style={{ width: `${value}%` }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </button>
+
+                          <div className="mt-3 flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="line-clamp-2 font-display text-xl leading-tight text-[#E9E4D8] transition group-hover:text-[#F5E3B3]">
+                                {book.title}
+                              </h3>
+                              <p className="mt-1 truncate font-read text-sm text-[#9A948A]">
+                                {book.author}
+                              </p>
+                            </div>
+                            <span className="flex shrink-0 items-center gap-1 font-label text-[9px] tracking-[0.1em] text-[#C9A227]">
+                              <Star className="h-3 w-3 fill-current" />
+                              {book.rating.toFixed(1)}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 flex items-center justify-between font-label text-[9px] uppercase tracking-[0.16em] text-[#9A948A]">
+                            <span>
+                              {isFinished ? 'Finished' : value > 0 ? 'Reading' : 'Unread'}
+                            </span>
+                            <span>{value}%</span>
+                          </div>
+                          <div className="mt-1.5 h-px w-full bg-[#C9A227]/15">
+                            <div
+                              className="h-px bg-[#C9A227]"
+                              style={{ width: `${value}%` }}
+                            />
+                          </div>
+
+                          <div className="mt-auto flex items-center gap-1.5 pt-3">
+                            <Button
+                              onClick={() => setReadingBookId(book.id)}
+                              aria-label={`Read ${book.title}`}
+                              className="h-8 flex-1 rounded-none bg-[#C9A227] px-2 font-label text-[9px] uppercase tracking-[0.16em] text-[#0B0B0C] hover:bg-[#E8C87A]"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Read</span>
+                            </Button>
+                            <IconAction
+                              label={isFinished ? `Restart ${book.title}` : `Advance ${book.title} progress`}
+                              onClick={() => advanceProgress(book.id)}
+                            >
+                              {isFinished ? (
+                                <Undo2 className="h-3.5 w-3.5" />
+                              ) : (
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              )}
+                            </IconAction>
+                            <IconAction
+                              label={`Download ${book.title} as PDF`}
+                              href={(book.readerUrl ?? '').replace(/\.html$/, '.pdf')}
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                            </IconAction>
+                            <IconAction
+                              label={
+                                isSaved
+                                  ? `Remove ${book.title} from saved books`
+                                  : `Save ${book.title}`
+                              }
+                              onClick={() => toggleSaved(book.id)}
+                              active={isSaved}
+                            >
+                              {isSaved ? (
+                                <BookMarked className="h-3.5 w-3.5 fill-current" />
+                              ) : (
+                                <Bookmark className="h-3.5 w-3.5" />
+                              )}
+                            </IconAction>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Right rail */}
+              <aside className="space-y-5 xl:sticky xl:top-8 xl:self-start">
+                <div className="border border-[#C9A227]/20 bg-[#141416] p-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-display text-2xl leading-none text-[#F5E3B3]">Today</h3>
+                    <span className="font-label text-[8px] uppercase tracking-[0.2em] text-[#9A948A]">
+                      {dateLabel}
+                    </span>
+                  </div>
+                  <p className="mt-2 font-read text-sm leading-6 text-[#9A948A]">
+                    {readingCount === 0
+                      ? 'The desk is clear. A good evening to begin.'
+                      : `${readingCount} ${readingCount === 1 ? 'tome' : 'tomes'} open · ${averageProgress}% of the library read`}
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {continueBooks.slice(0, 4).map((book) => {
+                      const value = progress[book.id] ?? 0
+                      return (
+                        <button
+                          key={book.id}
+                          type="button"
+                          onClick={() => setReadingBookId(book.id)}
+                          className="flex w-full items-center gap-3 text-left"
+                        >
+                          <span
+                            className="h-11 w-8 shrink-0 border border-[#C9A227]/20"
+                            style={{ background: book.cover }}
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-read text-sm text-[#E9E4D8]">
+                              {book.title}
+                            </span>
+                            <span className="mt-1.5 block h-px w-full bg-[#C9A227]/20">
+                              <span
+                                className="block h-px bg-[#E8C87A]"
+                                style={{ width: `${value}%` }}
+                              />
+                            </span>
+                          </span>
+                          <span className="font-label text-[9px] text-[#C9A227]">{value}%</span>
+                        </button>
+                      )
+                    })}
+                    {continueBooks.length === 0 && (
+                      <p className="border-t border-[#C9A227]/15 pt-3 font-read text-sm italic text-[#9A948A]">
+                        Nothing open. The shelf is patient.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="border border-[#C9A227]/20 bg-[#141416] p-5">
+                  <h3 className="font-display text-2xl leading-none text-[#F5E3B3]">
+                    {new Date().toLocaleDateString(undefined, { month: 'long' })}
+                  </h3>
+                  <dl className="mt-4 space-y-3">
+                    {[
+                      { label: 'Volumes finished', value: finishedCount },
+                      { label: 'Average progress', value: `${averageProgress}%` },
+                      { label: 'Saved for later', value: savedBooks.length },
+                      { label: 'Notes kept', value: notes.length },
+                    ].map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex items-baseline justify-between gap-3 border-b border-[#C9A227]/10 pb-2 last:border-0 last:pb-0"
+                      >
+                        <dt className="font-label text-[9px] uppercase tracking-[0.16em] text-[#9A948A]">
+                          {row.label}
+                        </dt>
+                        <dd className="font-display text-xl text-[#E8C87A]">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                <div id="saved-panel" className="scroll-mt-6 border border-[#C9A227]/20 bg-[#141416] p-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-display text-2xl leading-none text-[#F5E3B3]">Saved</h3>
+                    <span className="font-label text-[9px] text-[#C9A227]">{savedBooks.length}</span>
+                  </div>
+                  {savedBooks.length === 0 ? (
+                    <p className="mt-3 font-read text-sm leading-6 text-[#9A948A]">
+                      Tap the bookmark on any tome to keep it here.
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      {savedBooks.map((book) => (
+                        <div key={book.id} className="flex items-center gap-3">
+                          <span
+                            className="h-11 w-8 shrink-0 border border-[#C9A227]/20"
+                            style={{ background: book.cover }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-read text-sm text-[#E9E4D8]">{book.title}</p>
+                            <p className="truncate font-label text-[8px] uppercase tracking-[0.14em] text-[#9A948A]">
+                              {book.author}
+                            </p>
+                          </div>
+                          <IconAction
+                            label={`Remove ${book.title} from saved books`}
+                            onClick={() => toggleSaved(book.id)}
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </IconAction>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div id="notes-panel" className="scroll-mt-6 border border-[#C9A227]/20 bg-[#141416] p-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="flex items-center gap-2 font-display text-2xl leading-none text-[#F5E3B3]">
+                      Notes
+                    </h3>
+                    {notes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearNotes}
+                        className="flex items-center gap-1 font-label text-[8px] uppercase tracking-[0.16em] text-[#9A948A] transition hover:text-[#E8C87A]"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-2 font-read text-sm leading-6 text-[#9A948A]">
+                    Passages you save while reading. Select any text inside a book and tap “Add to my
+                    note”.
+                  </p>
+                  {notes.length === 0 ? (
+                    <p className="mt-4 border border-dashed border-[#C9A227]/20 p-4 font-read text-sm leading-6 text-[#9A948A]">
+                      No notes yet. Open a tome, highlight a passage, and it will appear here.
+                    </p>
+                  ) : (
+                    <div className="mt-4 max-h-[360px] space-y-3 overflow-y-auto pr-1">
+                      {notes.map((note) => (
+                        <div key={note.id} className="border-l border-[#C9A227]/50 pl-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate font-label text-[9px] uppercase tracking-[0.14em] text-[#C9A227]">
+                                {note.book}
+                              </p>
+                              <p className="truncate font-label text-[8px] tracking-[0.1em] text-[#9A948A]">
+                                {note.page ? `${note.page} · ` : ''}
+                                {formatNoteDate(note.ts)}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => deleteNote(note.id)}
+                              aria-label={`Delete note from ${note.book}`}
+                              className="shrink-0 text-[#9A948A] transition hover:text-[#E8C87A]"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                          <p className="mt-2 line-clamp-4 font-read text-sm italic leading-6 text-[#CFC9BC]">
+                            “{note.text}”
                           </p>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Delete note from ${note.book}`}
-                          className="shrink-0 text-stone-400 hover:text-stone-700"
-                          onClick={() => deleteNote(note.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                      <p className="mt-2 line-clamp-4 border-l-2 border-amber-300 pl-3 text-sm italic leading-6 text-stone-700">
-                        “{note.text}”
-                      </p>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </CardContent>
-          </Card>
 
-          <Card className="rounded-[28px] border-stone-200 bg-stone-950 text-white shadow-sm">
-            <CardContent className="space-y-3 p-6">
-              <Badge className="bg-teal-300 text-stone-950 hover:bg-teal-300">Reader tip</Badge>
-              <h3 className="text-2xl font-semibold">Highlight as you read.</h3>
-              <p className="text-sm leading-6 text-stone-300">
-                Select any passage inside a book to ask the AI assistant about it, or save it to My notes. Notes are kept in this browser.
-              </p>
-            </CardContent>
-          </Card>
-        </aside>
-      </section>
+                <div className="border border-[#C9A227]/30 bg-[#C9A227]/[0.06] p-5">
+                  <Sparkles className="h-4 w-4 text-[#C9A227]" />
+                  <h3 className="mt-3 font-display text-xl leading-tight text-[#F5E3B3]">
+                    Read with a pencil in hand.
+                  </h3>
+                  <p className="mt-2 font-read text-sm leading-6 text-[#9A948A]">
+                    Highlight a passage inside any book to ask the assistant about it or keep it in
+                    your notes. Everything stays in this browser.
+                  </p>
+                </div>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Bottom nav — mobile */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#C9A227]/25 bg-[#0B0B0C]/95 backdrop-blur lg:hidden"
+        aria-label="Library sections"
+      >
+        {[
+          { label: 'Library', target: 'collection', icon: BookOpen },
+          { label: 'Reading', target: 'continue', icon: BookMarked },
+          { label: 'Saved', target: 'saved-panel', icon: Bookmark },
+          { label: 'Notes', target: 'notes-panel', icon: NotebookPen },
+        ].map((item) => {
+          const Icon = item.icon
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => scrollToId(item.target)}
+              className="flex flex-col items-center gap-1.5 py-3 font-label text-[8px] uppercase tracking-[0.18em] text-[#9A948A] transition hover:text-[#E8C87A]"
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          )
+        })}
+      </nav>
 
       <Dialog
         open={readingBookId !== null}
@@ -1252,37 +1565,36 @@ function Home() {
           }}
           className={
             isFullWindow
-              ? '!fixed !inset-0 !top-0 !left-0 !right-0 !bottom-0 !translate-x-0 !translate-y-0 !transform-none !h-screen !w-screen !max-w-none !rounded-none !border-0 bg-white p-0 gap-0 flex flex-col z-[100]'
-              : 'h-[92vh] max-w-6xl gap-0 overflow-hidden rounded-[28px] border-stone-200 bg-white p-0 sm:max-w-6xl flex flex-col'
+              ? '!fixed !inset-0 !top-0 !left-0 !right-0 !bottom-0 !translate-x-0 !translate-y-0 !transform-none !h-screen !w-screen !max-w-none !rounded-none !border-0 bg-[#0B0B0C] p-0 gap-0 flex flex-col z-[100]'
+              : 'h-[92vh] max-w-6xl gap-0 overflow-hidden rounded-none border-[#C9A227]/30 bg-[#0B0B0C] p-0 sm:max-w-6xl flex flex-col'
           }
         >
-          {/* Universal Reader Top Toolbar */}
-          <div className="flex h-12 shrink-0 items-center justify-between border-b border-stone-200/80 bg-stone-50/95 px-4 backdrop-blur z-50">
-            <div className="flex items-center gap-3 min-w-0 pr-2">
-              <span className="truncate font-semibold text-stone-900 text-sm">
+          {/* Reader toolbar */}
+          <div className="z-50 flex h-12 shrink-0 items-center justify-between border-b border-[#C9A227]/25 bg-[#141416]/95 px-3 backdrop-blur sm:px-4">
+            <div className="flex min-w-0 items-center gap-3 pr-2">
+              <span className="truncate font-display text-base text-[#F5E3B3]">
                 {readingBook?.title}
               </span>
-              <span className="hidden text-xs text-stone-500 sm:inline truncate">
+              <span className="hidden truncate font-read text-xs italic text-[#9A948A] sm:inline">
                 {readingBook?.author}
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              {/* Previous / Next chapter navigation */}
-              <div className="flex items-center rounded-lg border border-stone-200 bg-white p-0.5 shadow-sm">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex items-center border border-[#C9A227]/25">
                 <button
                   onClick={handlePrevPage}
-                  className="flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+                  className="flex h-8 items-center gap-1 px-2 font-label text-[10px] uppercase tracking-[0.12em] text-[#9A948A] transition hover:text-[#E8C87A]"
                   title="Previous Page / Chapter (←)"
                   type="button"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Prev</span>
                 </button>
-                <div className="h-3.5 w-px bg-stone-200" />
+                <div className="h-3.5 w-px bg-[#C9A227]/25" />
                 <button
                   onClick={handleNextPage}
-                  className="flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+                  className="flex h-8 items-center gap-1 px-2 font-label text-[10px] uppercase tracking-[0.12em] text-[#9A948A] transition hover:text-[#E8C87A]"
                   title="Next Page / Chapter (→)"
                   type="button"
                 >
@@ -1291,46 +1603,46 @@ function Home() {
                 </button>
               </div>
 
-              {/* In-page / In-book search button */}
               <button
                 onClick={handleOpenReaderSearch}
-                className="flex h-8 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 shadow-sm transition hover:bg-stone-100 hover:text-teal-900"
+                className={toolbarButton}
                 title="Search inside book (⌘F)"
                 type="button"
               >
-                <Search className="h-3.5 w-3.5 text-teal-700" />
+                <Search className="h-3.5 w-3.5 text-[#C9A227]" />
                 <span className="hidden sm:inline">Search</span>
               </button>
 
-              {/* Full-window toggle button */}
               <button
                 onClick={toggleFullWindow}
-                className="flex h-8 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 shadow-sm transition hover:bg-stone-100 hover:text-stone-900"
+                className={toolbarButton}
                 title={isFullWindow ? 'Exit full window (Esc)' : 'Read in full window'}
                 type="button"
               >
-                {isFullWindow ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                {isFullWindow ? (
+                  <Minimize2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" />
+                )}
                 <span className="hidden sm:inline">{isFullWindow ? 'Exit Full' : 'Full Window'}</span>
               </button>
 
-              {/* Open in new tab link */}
               <a
                 href={readingBook?.readerUrl ?? '/the-serpent-power.html'}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 shadow-sm transition hover:bg-stone-100 hover:text-stone-900"
+                className="flex h-8 w-8 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A]"
                 title="Open reader in standalone tab"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
 
-              {/* Close reader button */}
               <button
                 onClick={() => {
                   setReadingBookId(null)
                   setIsFullWindow(false)
                 }}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 shadow-sm transition hover:bg-stone-100 hover:text-stone-900"
+                className="flex h-8 w-8 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A]"
                 title="Close reader (Esc)"
                 type="button"
               >
@@ -1343,11 +1655,10 @@ function Home() {
             <DialogTitle>{readingBook ? `Read ${readingBook.title}` : 'Read book'}</DialogTitle>
           </DialogHeader>
 
-          {/* Reader container with floating side navigation chevrons */}
-          <div className="relative flex-1 w-full overflow-hidden bg-white">
+          <div className="relative w-full flex-1 overflow-hidden bg-[#0B0B0C]">
             <button
               onClick={handlePrevPage}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-40 hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-stone-300/80 bg-white/90 text-stone-700 shadow-xl backdrop-blur transition hover:scale-110 hover:bg-white hover:text-teal-900"
+              className="absolute left-4 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A227]/30 bg-[#141416]/90 text-[#E8C87A] shadow-xl backdrop-blur transition hover:border-[#C9A227]/70 md:flex"
               title="Previous Page (←)"
               type="button"
             >
@@ -1356,7 +1667,7 @@ function Home() {
 
             <button
               onClick={handleNextPage}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-40 hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-stone-300/80 bg-white/90 text-stone-700 shadow-xl backdrop-blur transition hover:scale-110 hover:bg-white hover:text-teal-900"
+              className="absolute right-4 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9A227]/30 bg-[#141416]/90 text-[#E8C87A] shadow-xl backdrop-blur transition hover:border-[#C9A227]/70 md:flex"
               title="Next Page (→)"
               type="button"
             >
@@ -1377,7 +1688,7 @@ function Home() {
                   if (doc) {
                     doc.body.classList.toggle('full-window', isFullWindow)
                   }
-                } catch (_) {}
+                } catch { /* ignore */ }
               }}
             />
           </div>

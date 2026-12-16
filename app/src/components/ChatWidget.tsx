@@ -180,7 +180,7 @@ export default function ChatWidget() {
     const linkMatch = text.match(/^\[(.+?)\]\((.+?)\)$/)
     if (linkMatch) {
       return (
-        <a href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">
+        <a href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className="text-[#E8C87A] underline">
           {linkMatch[1]} ↗
         </a>
       )
@@ -193,30 +193,30 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="Open library assistant"
-        className="fixed bottom-5 right-5 z-50 flex h-13 w-13 items-center justify-center rounded-full bg-stone-800 p-3.5 text-amber-100 shadow-xl transition hover:bg-stone-700"
+        className="fixed bottom-20 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-[#C9A227]/40 bg-[#141416] text-[#E8C87A] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] transition hover:border-[#C9A227]/80 hover:text-[#F5E3B3] lg:bottom-5 lg:right-5"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </button>
 
       {open && (
-        <div className="fixed bottom-20 right-5 z-50 flex h-[560px] w-[380px] max-w-[92vw] flex-col overflow-hidden rounded-3xl border border-stone-200 bg-[#fdfaf3] shadow-2xl">
-          <div className="flex items-center justify-between border-b border-stone-200 bg-stone-800 px-4 py-3 text-amber-50">
+        <div className="fixed bottom-36 right-4 z-50 flex h-[560px] w-[380px] max-w-[92vw] flex-col overflow-hidden rounded-none border border-[#C9A227]/30 bg-[#0B0B0C] text-[#E9E4D8] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] lg:bottom-20 lg:right-5">
+          <div className="flex items-center justify-between border-b border-[#C9A227]/25 bg-[#141416] px-4 py-3 text-[#F5E3B3]">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-300" />
-              <span className="text-sm font-semibold tracking-wide">Library Assistant</span>
+              <Sparkles className="h-4 w-4 text-[#C9A227]" />
+              <span className="font-display text-lg tracking-wide">Library Assistant</span>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setMessages(messages.slice(0, 1))}
                 aria-label="Clear chat"
-                className="rounded-lg p-1.5 text-stone-300 hover:bg-stone-700 hover:text-white"
+                className="rounded-none p-1.5 text-[#9A948A] transition hover:text-[#E8C87A]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setShowSettings((v) => !v)}
                 aria-label="LLM settings"
-                className="rounded-lg p-1.5 text-stone-300 hover:bg-stone-700 hover:text-white"
+                className="rounded-none p-1.5 text-[#9A948A] transition hover:text-[#E8C87A]"
               >
                 <Settings className="h-4 w-4" />
               </button>
@@ -224,37 +224,37 @@ export default function ChatWidget() {
           </div>
 
           {showSettings && (
-            <div className="space-y-2 border-b border-stone-200 bg-amber-50/70 px-4 py-3 text-xs text-stone-700">
-              <p className="font-semibold text-stone-800">LLM configuration (any OpenAI-compatible API)</p>
+            <div className="space-y-2 border-b border-[#C9A227]/25 bg-[#141416] px-4 py-3 font-label text-[10px] tracking-[0.04em] text-[#9A948A]">
+              <p className="font-label text-[9px] uppercase tracking-[0.18em] text-[#C9A227]">LLM configuration (any OpenAI-compatible API)</p>
               <input
                 value={cfg.endpoint}
                 onChange={(e) => saveCfg({ ...cfg, endpoint: e.target.value })}
                 placeholder="Endpoint, e.g. https://api.openai.com/v1/chat/completions"
-                className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 outline-none focus:border-amber-500"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <input
                 value={cfg.key}
                 onChange={(e) => saveCfg({ ...cfg, key: e.target.value })}
                 placeholder="API key (stored only in this browser)"
                 type="password"
-                className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 outline-none focus:border-amber-500"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <input
                 value={cfg.model}
                 onChange={(e) => saveCfg({ ...cfg, model: e.target.value })}
                 placeholder="Model, e.g. gpt-4o-mini, llama-3.1-70b, mistral-large"
-                className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 outline-none focus:border-amber-500"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={testConnection}
-                  className="rounded-lg bg-stone-800 px-3 py-1.5 text-amber-50 hover:bg-stone-700"
+                  className="rounded-none border border-[#C9A227]/40 px-3 py-1.5 text-[#E8C87A] transition hover:bg-[#C9A227]/10"
                 >
                   Test connection
                 </button>
-                <span className="text-stone-600">{testStatus}</span>
+                <span className="text-[#9A948A]">{testStatus}</span>
               </div>
-              <p className="text-[11px] leading-snug text-stone-500">
+              <p className="text-[11px] leading-snug text-[#9A948A]">
                 Works with OpenAI, OpenRouter, Groq, Together, Mistral, Ollama (http://localhost:11434/v1/chat/completions),
                 LM Studio and any compatible endpoint. Without a key I still search the library locally and DuckDuckGo externally.
               </p>
@@ -267,26 +267,26 @@ export default function ChatWidget() {
                 <div
                   className={
                     m.role === 'user'
-                      ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-stone-800 px-3.5 py-2.5 text-sm text-amber-50'
-                      : 'max-w-[92%] rounded-2xl rounded-bl-sm border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800'
+                      ? 'max-w-[85%] rounded-none bg-[#C9A227] px-3.5 py-2.5 font-read text-sm text-[#0B0B0C]'
+                      : 'max-w-[92%] rounded-none border border-[#C9A227]/20 bg-[#141416] px-3.5 py-2.5 font-read text-sm text-[#E9E4D8]'
                   }
                 >
                   <div className="whitespace-pre-wrap leading-relaxed">{renderText(m.text)}</div>
                   {m.refs && (
-                    <div className="mt-2 space-y-1.5 border-t border-stone-100 pt-2">
+                    <div className="mt-2 space-y-1.5 border-t border-[#C9A227]/15 pt-2">
                       {m.refs.map((r, j) => (
                         <a
                           key={j}
                           href={r.reader}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block rounded-xl bg-amber-50 px-3 py-2 transition hover:bg-amber-100"
+                          className="block rounded-none bg-[#1B1B1E] px-3 py-2 transition hover:bg-[#C9A227]/10"
                         >
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800">
-                            <BookOpen className="h-3 w-3 text-amber-700" />
+                          <div className="flex items-center gap-1.5 font-label text-[9px] uppercase tracking-[0.12em] text-[#E8C87A]">
+                            <BookOpen className="h-3 w-3 text-[#C9A227]" />
                             {r.title} — {r.chapter}
                           </div>
-                          <div className="mt-0.5 text-[11px] leading-snug text-stone-500">{r.snippet}</div>
+                          <div className="mt-0.5 font-read text-[11px] leading-snug text-[#9A948A]">{r.snippet}</div>
                         </a>
                       ))}
                     </div>
@@ -295,27 +295,27 @@ export default function ChatWidget() {
               </div>
             ))}
             {busy && (
-              <div className="flex items-center gap-2 text-xs italic text-stone-400">
+              <div className="flex items-center gap-2 font-read text-xs italic text-[#9A948A]">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 Thinking…
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 border-t border-stone-200 bg-white px-3 py-2.5">
-            <Globe className="h-4 w-4 shrink-0 text-stone-400" />
+          <div className="flex items-center gap-2 border-t border-[#C9A227]/25 bg-[#141416] px-3 py-2.5">
+            <Globe className="h-4 w-4 shrink-0 text-[#C9A227]/70" />
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
               placeholder="Ask about any book, topic, or the web…"
-              className="flex-1 bg-transparent text-sm text-stone-800 outline-none placeholder:text-stone-400"
+              className="flex-1 bg-transparent font-read text-sm text-[#E9E4D8] outline-none placeholder:text-[#9A948A]/70"
             />
             <button
               onClick={handleSend}
               disabled={busy}
               aria-label="Send"
-              className="rounded-full bg-amber-600 p-2 text-white transition hover:bg-amber-700 disabled:opacity-40"
+              className="rounded-full bg-[#C9A227] p-2 text-[#0B0B0C] transition hover:bg-[#E8C87A] disabled:opacity-40"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>

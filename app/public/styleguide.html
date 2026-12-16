@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sacred Nocturne — Spiritual Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c;
+    --panel: #141416;
+    --raised: #1b1b1e;
+    --gold: #c9a227;
+    --gold-light: #e8c87a;
+    --gold-pale: #f5e3b3;
+    --hair: rgba(201, 162, 39, 0.28);
+    --hair-soft: rgba(201, 162, 39, 0.14);
+    --parchment: #f2e8d5;
+    --parchment-ink: #3b2f23;
+    --parchment-muted: #6b5b45;
+    --text: #e9e4d8;
+    --muted: #9a948a;
+    --display: 'Cormorant Garamond', Georgia, serif;
+    --read: 'EB Garamond', Georgia, serif;
+    --label: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 48px 24px 96px;
+    background:
+      radial-gradient(1100px 520px at 50% -12%, rgba(201, 162, 39, 0.1), transparent 62%),
+      var(--ink);
+    color: var(--text);
+    font-family: var(--read);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .eyebrow {
+    font-family: var(--label); font-size: 10px; letter-spacing: 0.34em;
+    text-transform: uppercase; color: var(--gold); margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--display); font-weight: 500; font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1; color: var(--gold-pale); margin: 0 0 16px;
+  }
+  .lede { max-width: 56ch; color: var(--muted); margin: 0 0 40px; }
+  h2 {
+    font-family: var(--label); font-size: 10px; font-weight: 500; letter-spacing: 0.28em;
+    text-transform: uppercase; color: var(--gold);
+    margin: 56px 0 18px; padding-top: 18px; border-top: 1px solid var(--hair);
+  }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .swatch { border: 1px solid var(--hair-soft); padding: 10px; }
+  .chip-color { height: 72px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); }
+  .name { font-family: var(--label); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .hex { font-family: var(--label); font-size: 10px; color: var(--muted); }
+  .type-row { display: grid; gap: 10px; grid-template-columns: 150px 1fr; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--hair-soft); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-label { font-family: var(--label); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .spec-display { font-family: var(--display); font-size: 2.2rem; line-height: 1.05; color: var(--gold-pale); }
+  .spec-read { font-family: var(--read); font-size: 1.2rem; }
+  .spec-label { font-family: var(--label); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-light); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    border: 1px solid var(--hair); background: transparent; color: var(--muted);
+    padding: 9px 14px; font-family: var(--label); font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold-light); }
+  .btn-gold { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .btn-gold:hover { background: var(--gold-light); border-color: var(--gold-light); color: var(--ink); }
+  .seg { display: inline-flex; gap: 4px; border: 1px solid var(--hair); padding: 4px; }
+  .seg span { padding: 6px 12px; font-family: var(--label); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .seg .on { background: var(--gold); color: var(--ink); }
+  .genre { border: 1px solid var(--hair-soft); padding: 6px 12px; font-family: var(--label); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .genre.on { border-color: var(--gold); color: var(--gold-pale); }
+  .tome { display: grid; grid-template-columns: 120px 1fr; gap: 16px; border: 1px solid var(--hair-soft); padding: 14px; max-width: 520px; }
+  .cover { aspect-ratio: 3 / 4; background: linear-gradient(145deg, #042f2e 0%, #0d9488 48%, #99f6e4 100%); position: relative; border: 1px solid var(--hair-soft); }
+  .cover::after { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(255,255,255,0.2); }
+  .tome h3 { font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1.1; margin: 0 0 6px; color: var(--text); }
+  .tome p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .bar { height: 1px; background: var(--hair-soft); margin: 12px 0 6px; }
+  .bar i { display: block; height: 1px; width: 42%; background: var(--gold); }
+  .meta { display: flex; justify-content: space-between; font-family: var(--label); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .parchment {
+    background: var(--parchment); color: var(--parchment-ink);
+    border: 1px solid rgba(201, 162, 39, 0.5); padding: 32px; max-width: 560px;
+    box-shadow: 0 40px 90px -50px #000;
+  }
+  .parchment .eyebrow { color: #7a5c12; }
+  .parchment h3 { font-family: var(--display); font-weight: 500; font-size: 1.9rem; line-height: 1.1; margin: 0 0 10px; color: #2e2519; }
+  .parchment .star { color: #a9852a; margin: 8px 0 16px; }
+  .parchment p { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.8; }
+  .parchment .note { border-left: 2px solid var(--gold); padding-left: 14px; color: var(--parchment-muted); font-style: italic; }
+  .divider { text-align: center; color: var(--gold); letter-spacing: 0.6em; margin: 28px 0; }
+  .note-dark { border: 1px solid var(--hair-soft); background: var(--panel); padding: 18px; max-width: 420px; }
+  .note-dark .label { font-family: var(--label); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .note-dark p { margin: 6px 0 0; color: var(--text); font-style: italic; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--hair); color: var(--muted); font-family: var(--label); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+  footer a { color: var(--gold-light); text-decoration: none; }
+  @media (max-width: 560px) {
+    body { padding: 28px 16px 72px; }
+    .tome { grid-template-columns: 84px 1fr; }
+    .type-row { grid-template-columns: 1fr; }
+    .parchment { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Spiritual Library · Design System</p>
+  <h1>Sacred Nocturne</h1>
+  <p class="lede">Charcoal and antique gold for the shell; parchment and ink for the page. Serif display, serif reading, quiet sans labels. Ornament is a hairline and a star, never a decoration that competes with the text.</p>
+
+  <h2>Palette</h2>
+  <div class="grid">
+    <div class="swatch"><div class="chip-color" style="background:#0b0b0c"></div><div class="name">Ink</div><div class="hex">#0B0B0C</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#141416"></div><div class="name">Panel</div><div class="hex">#141416</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#1b1b1e"></div><div class="name">Raised</div><div class="hex">#1B1B1E</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#c9a227"></div><div class="name">Gold</div><div class="hex">#C9A227</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#e8c87a"></div><div class="name">Gold light</div><div class="hex">#E8C87A</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#f5e3b3"></div><div class="name">Gold pale</div><div class="hex">#F5E3B3</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#f2e8d5"></div><div class="name">Parchment</div><div class="hex">#F2E8D5</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#3b2f23"></div><div class="name">Parchment ink</div><div class="hex">#3B2F23</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#e9e4d8"></div><div class="name">Text</div><div class="hex">#E9E4D8</div></div>
+    <div class="swatch"><div class="chip-color" style="background:#9a948a"></div><div class="name">Muted</div><div class="hex">#9A948A</div></div>
+  </div>
+
+  <h2>Type</h2>
+  <div class="type-row">
+    <div class="type-label">Display · Cormorant Garamond 500</div>
+    <div class="spec-display">The Serpent Power</div>
+  </div>
+  <div class="type-row">
+    <div class="type-label">Reading · EB Garamond 400</div>
+    <div class="spec-read">The supreme revelation of Kundalini Yoga, unfolding the six bodily centres and the union of Shakti with Shiva.</div>
+  </div>
+  <div class="type-row">
+    <div class="type-label">Label · Inter 500, 0.22em</div>
+    <div class="spec-label">The reading desk · 32 tomes</div>
+  </div>
+
+  <h2>Controls</h2>
+  <div class="row" style="margin-bottom:18px">
+    <button class="btn btn-gold">Read now</button>
+    <button class="btn">Save</button>
+    <button class="btn">Download PDF</button>
+  </div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="seg"><span class="on">All</span><span>Unread</span><span>Reading</span><span>Finished</span></div>
+    <span class="genre on">All genres</span>
+    <span class="genre">Spirituality</span>
+    <span class="genre">Secret Doctrine</span>
+  </div>
+
+  <h2>Tome card</h2>
+  <div class="tome">
+    <div class="cover"></div>
+    <div>
+      <h3>The Serpent Power</h3>
+      <p>Arthur Avalon (Sir John Woodroffe)</p>
+      <div class="bar"><i></i></div>
+      <div class="meta"><span>Reading</span><span>42%</span></div>
+    </div>
+  </div>
+
+  <h2>Parchment page</h2>
+  <div class="parchment">
+    <p class="eyebrow">Chapter I · Preliminary</p>
+    <h3>The Mystery of Kundalini</h3>
+    <div class="star">✦</div>
+    <p>The Serpent Power is the supreme classical revelation of Kundalini Yoga — the science of arousing the primordial Cosmic Energy dormant within the human organism.</p>
+    <p class="note">Ponder on this: the force that rises is the same force that sleeps.</p>
+  </div>
+
+  <h2>Note</h2>
+  <div class="note-dark">
+    <div class="label">The Light of the Soul · p. 84</div>
+    <p>“The mind becomes the light it contemplates.”</p>
+  </div>
+
+  <div class="divider">✦ ✦ ✦</div>
+
+  <footer>Sacred Nocturne · <a href="./index.html">Return to the library</a> · <a href="./the-serpent-power.html">Open a reader</a></footer>
+</div>
+</body>
+</html>
