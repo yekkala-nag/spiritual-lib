@@ -1282,14 +1282,22 @@ function Home() {
                               className="relative aspect-[3/4] w-full"
                               style={{ background: book.cover }}
                             >
-                              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.04),rgba(11,11,12,0.72))]" />
-                              <div className="absolute inset-3 border border-white/15" />
-                              <span className="absolute left-4 top-4 font-label text-[8px] uppercase tracking-[0.22em] text-white/70">
-                                {book.genre}
-                              </span>
-                              <span className="absolute inset-x-4 bottom-4 font-display text-2xl tracking-[0.06em] text-white/90">
-                                {getInitials(book.title)}
-                              </span>
+                              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.24),rgba(11,11,12,0.42)_50%,rgba(11,11,12,0.76))]" />
+                              <div className="absolute inset-3 border border-white/20" />
+                              <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-6 text-center text-white">
+                                <span className="font-label text-[8px] uppercase tracking-[0.24em] text-white/75">
+                                  {book.genre}
+                                </span>
+                                <div className="flex flex-col items-center gap-2.5">
+                                  <span className="line-clamp-4 font-display text-xl leading-[1.15] tracking-[0.02em] text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-2xl">
+                                    {book.title}
+                                  </span>
+                                  <span aria-hidden="true" className="h-px w-8 bg-white/35" />
+                                </div>
+                                <span className="line-clamp-1 max-w-full font-read text-xs italic text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+                                  {book.author}
+                                </span>
+                              </div>
                               {value > 0 && (
                                 <div className="absolute inset-x-0 bottom-0 h-[2px] bg-black/40">
                                   <div
