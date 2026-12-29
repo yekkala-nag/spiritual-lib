@@ -44,10 +44,10 @@ export type BookPreviewProps = {
 
 type PreviewStatus = 'loading' | 'ready' | 'empty' | 'error'
 
-const PANEL_WIDTH = 340
+const PANEL_MIN_WIDTH = 220
+const PANEL_MAX_WIDTH = 340
 const PANEL_HEIGHT_ESTIMATE = 420
 const VIEWPORT_PADDING = 12
-const ANCHOR_GAP = 14
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -76,47 +76,41 @@ function usePrefersReducedMotion(): boolean {
 
 function computePanelStyle(anchorRect: DOMRect | null): CSSProperties {
   if (typeof window === 'undefined') {
-    return { width: PANEL_WIDTH }
+    return { width: PANEL_MAX_WIDTH }
   }
 
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const width = Math.min(PANEL_WIDTH, vw - VIEWPORT_PADDING * 2)
 
-  // Centered fallback when no anchor or narrow viewport.
-  if (!anchorRect || vw < 640) {
-    const left = Math.max(VIEWPORT_PADDING, Math.round((vw - width) / 2))
-    const top = Math.max(
-      VIEWPORT_PADDING,
-      Math.round((vh - Math.min(PANEL_HEIGHT_ESTIMATE, vh - VIEWPORT_PADDING * 2)) / 2),
-    )
+  // Centered fallback when no anchor rect is available.
+  if (!anchorRect || (anchorRect.width === 0 && anchorRect.height === 0)) {
+    const width = Math.min(PANEL_MAX_WIDTH, vw - VIEWPORT_PADDING * 2)
+    const maxHeight = Math.min(PANEL_HEIGHT_ESTIMATE, vh - VIEWPORT_PADDING * 2)
     return {
-      top,
-      left,
+      top: Math.max(VIEWPORT_PADDING, Math.round((vh - maxHeight) / 2)),
+      left: Math.max(VIEWPORT_PADDING, Math.round((vw - width) / 2)),
       width,
-      maxHeight: vh - VIEWPORT_PADDING * 2,
+      height: maxHeight,
     }
   }
 
-  // Prefer right of book card, flip left if not enough room.
-  let left = anchorRect.right + ANCHOR_GAP
-  if (left + width > vw - VIEWPORT_PADDING) {
-    left = anchorRect.left - width - ANCHOR_GAP
-  }
-  left = Math.max(VIEWPORT_PADDING, Math.min(left, vw - width - VIEWPORT_PADDING))
+  // Overlay directly on the same book card so neighboring UI is undisturbed.
+  const maxWidth = vw - VIEWPORT_PADDING * 2
+  const maxHeight = vh - VIEWPORT_PADDING * 2
+  const width = Math.min(Math.max(anchorRect.width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH, maxWidth)
+  const height = Math.min(Math.max(anchorRect.height, 260), maxHeight)
 
-  // Align vertically with card, clamped inside viewport.
-  const maxHeight = Math.min(PANEL_HEIGHT_ESTIMATE, vh - VIEWPORT_PADDING * 2)
-  const top = Math.max(
-    VIEWPORT_PADDING,
-    Math.min(anchorRect.top, vh - maxHeight - VIEWPORT_PADDING),
-  )
+  // Center over the anchor's exact position, clamped to stay inside the viewport.
+  const centeredLeft = anchorRect.left + (anchorRect.width - width) / 2
+  const centeredTop = anchorRect.top + (anchorRect.height - height) / 2
+  const left = Math.max(VIEWPORT_PADDING, Math.min(centeredLeft, vw - width - VIEWPORT_PADDING))
+  const top = Math.max(VIEWPORT_PADDING, Math.min(centeredTop, vh - height - VIEWPORT_PADDING))
 
   return {
     top: Math.round(top),
     left: Math.round(left),
-    width,
-    maxHeight,
+    width: Math.round(width),
+    height: Math.round(height),
   }
 }
 
@@ -342,28 +336,27 @@ function BookPreviewPanel({
       className="book-preview-panel fixed z-50 flex flex-col overflow-hidden border border-[#C9A227]/45 bg-[#141416] text-[#E9E4D8] shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-[#C9A227]/20 px-4 py-3">
+      <div className="flex items-start justify-between gap-2 border-b border-[#C9A227]/20 px-3 py-2">
         <div className="min-w-0">
-          <p className="font-label text-[8px] uppercase tracking-[0.22em] text-[#C9A227]">
-            Preview · {book.genre}
+          <p className="truncate font-label text-[8px] uppercase tracking-[0.2em] text-[#C9A227]">
+            Preview
           </p>
-          <h3 className="mt-0.5 line-clamp-1 font-display text-lg leading-tight text-[#F5E3B3]">
+          <h3 className="line-clamp-1 font-display text-base leading-tight text-[#F5E3B3]">
             {book.title}
           </h3>
-          <p className="truncate font-read text-xs italic text-[#9A948A]">{book.author}</p>
         </div>
         <button
           type="button"
           onClick={() => onClose({ restoreFocus: true })}
           aria-label="Close preview"
-          className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+          className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {/* Book page viewport with cover-opening animation */}
-      <div className="relative min-h-[210px] flex-1 overflow-hidden bg-[#F2E8D5] text-[#3B2F23]">
+      <div className="relative flex-1 overflow-hidden bg-[#F2E8D5] text-[#3B2F23]">
         {!prefersReducedMotion && (
           <div
             aria-hidden="true"
@@ -432,7 +425,7 @@ function BookPreviewPanel({
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-between gap-2 border-t border-[#C9A227]/20 bg-[#141416] px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#C9A227]/20 bg-[#141416] px-2.5 py-2">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -440,24 +433,24 @@ function BookPreviewPanel({
             disabled={status !== 'ready' || prefersReducedMotion || isLastPage || totalPages <= 1}
             aria-label={playLabel}
             aria-pressed={effectiveIsPlaying}
-            className="flex h-7 w-7 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+            className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
           >
-            {effectiveIsPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {effectiveIsPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
           </button>
           <button
             type="button"
             onClick={goPrev}
             disabled={status !== 'ready' || currentPage <= 0}
             aria-label="Previous preview page"
-            className="flex h-7 w-7 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+            className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3 w-3" />
           </button>
           <span
             aria-label={
               totalPages > 0 ? `Page ${currentPage + 1} of ${totalPages}` : 'No pages'
             }
-            className="min-w-[44px] text-center font-label text-[10px] tracking-[0.14em] text-[#E8C87A]"
+            className="min-w-[34px] text-center font-label text-[9px] tracking-[0.12em] text-[#E8C87A]"
           >
             {totalPages > 0 ? `${currentPage + 1} / ${totalPages}` : '—'}
           </span>
@@ -466,9 +459,9 @@ function BookPreviewPanel({
             onClick={goNext}
             disabled={status !== 'ready' || isLastPage}
             aria-label="Next preview page"
-            className="flex h-7 w-7 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+            className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
           >
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3 w-3" />
           </button>
         </div>
 
@@ -479,10 +472,10 @@ function BookPreviewPanel({
             onReadFullBook(book)
           }}
           aria-label={`Read full book: ${book.title}`}
-          className="flex h-7 shrink-0 items-center gap-1.5 bg-[#C9A227] px-2.5 font-label text-[9px] uppercase tracking-[0.14em] text-[#0B0B0C] transition hover:bg-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5E3B3]"
+          className="flex h-6 shrink-0 items-center gap-1 bg-[#C9A227] px-2 font-label text-[9px] uppercase tracking-[0.12em] text-[#0B0B0C] transition hover:bg-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5E3B3]"
         >
           <BookOpen className="h-3 w-3" />
-          <span>Read full book</span>
+          <span>Read</span>
         </button>
       </div>
     </div>,
