@@ -1341,13 +1341,8 @@ function Home() {
                               }
                             }}
                             onPointerLeave={(event) => {
-                              // Cancel pending open timer on quick sweeps.
-                              // Once the centered Reading Desk is open, its backdrop sits
-                              // over the card and causes a synthetic pointerleave — closing
-                              // is handled by leaving the preview, clicking the backdrop,
-                              // clicking Close, or pressing Esc.
                               if (event.pointerType === 'mouse' && bookPreview.config.enabled) {
-                                bookPreview.cancelTimers()
+                                bookPreview.scheduleClose()
                               }
                             }}
                             onPointerDown={(event) => {
@@ -1677,19 +1672,7 @@ function Home() {
           }
         }}
       >
-        <BookPreview
-        book={bookPreview.activeBook}
-        anchorRect={bookPreview.anchorRect}
-        triggerElement={bookPreview.triggerElement}
-        isHoveringPreview={bookPreview.isHoveringPreview}
-        config={bookPreview.config}
-        onClose={bookPreview.closePreview}
-        onReadFullBook={(book) => setReadingBookId(book.id)}
-        onPointerEnter={bookPreview.handlePreviewPointerEnter}
-        onPointerLeave={bookPreview.handlePreviewPointerLeave}
-      />
-
-      <DialogContent
+        <DialogContent
           fullWindow={isFullWindow}
           showCloseButton={false}
           onEscapeKeyDown={(e) => {
@@ -1786,32 +1769,8 @@ function Home() {
             </div>
           </div>
 
-          <BookPreview
-        book={bookPreview.activeBook}
-        anchorRect={bookPreview.anchorRect}
-        triggerElement={bookPreview.triggerElement}
-        isHoveringPreview={bookPreview.isHoveringPreview}
-        config={bookPreview.config}
-        onClose={bookPreview.closePreview}
-        onReadFullBook={(book) => setReadingBookId(book.id)}
-        onPointerEnter={bookPreview.handlePreviewPointerEnter}
-        onPointerLeave={bookPreview.handlePreviewPointerLeave}
-      />
-
-      <DialogHeader className="sr-only">
-            <BookPreview
-        book={bookPreview.activeBook}
-        anchorRect={bookPreview.anchorRect}
-        triggerElement={bookPreview.triggerElement}
-        isHoveringPreview={bookPreview.isHoveringPreview}
-        config={bookPreview.config}
-        onClose={bookPreview.closePreview}
-        onReadFullBook={(book) => setReadingBookId(book.id)}
-        onPointerEnter={bookPreview.handlePreviewPointerEnter}
-        onPointerLeave={bookPreview.handlePreviewPointerLeave}
-      />
-
-      <DialogTitle>{readingBook ? `Read ${readingBook.title}` : 'Read book'}</DialogTitle>
+          <DialogHeader className="sr-only">
+            <DialogTitle>{readingBook ? `Read ${readingBook.title}` : 'Read book'}</DialogTitle>
           </DialogHeader>
 
           <div className="relative w-full flex-1 overflow-hidden bg-[#0B0B0C]">

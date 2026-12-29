@@ -40,6 +40,7 @@ export function useBookPreview(
   const activeBookIdRef = useRef<string | null>(null)
   const hoveringPreviewRef = useRef(false)
   const hoveringTriggerRef = useRef(false)
+  const dismissedBookIdRef = useRef<string | null>(null)
 
   const clearOpenTimer = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -79,6 +80,9 @@ export function useBookPreview(
     (options?: { restoreFocus?: boolean }) => {
       cancelTimers()
       const elementToFocus = triggerRef.current
+      if (options?.restoreFocus && activeBookIdRef.current) {
+        dismissedBookIdRef.current = activeBookIdRef.current
+      }
       activeBookIdRef.current = null
       hoveringPreviewRef.current = false
       hoveringTriggerRef.current = false
@@ -96,6 +100,7 @@ export function useBookPreview(
 
   const scheduleClose = useCallback(() => {
     hoveringTriggerRef.current = false
+    dismissedBookIdRef.current = null
     clearOpenTimer()
     if (!activeBookIdRef.current) return
     clearCloseTimer()
@@ -110,6 +115,7 @@ export function useBookPreview(
   const scheduleOpen = useCallback(
     (book: Book, element: HTMLElement) => {
       if (!config.enabled) return
+      if (dismissedBookIdRef.current === book.id) return
       hoveringTriggerRef.current = true
       clearCloseTimer()
       clearOpenTimer()
