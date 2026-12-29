@@ -333,7 +333,7 @@ function BookPreviewPanel({
       style={panelStyle}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      className="book-preview-panel fixed z-50 flex flex-col overflow-hidden border border-[#C9A227]/50 bg-[#141416] text-[#E9E4D8] shadow-[0_24px_64px_rgba(0,0,0,0.78),3px_0_0_#e7dbc2,5px_0_0_#2b2620,7px_0_0_#dfd1b4]"
+      className="book-preview-panel fixed z-50 flex flex-col border border-[#C9A227]/50 bg-[#141416] text-[#E9E4D8] shadow-[0_24px_64px_rgba(0,0,0,0.78),3px_0_0_#e7dbc2,5px_0_0_#2b2620,7px_0_0_#dfd1b4]"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 border-b border-[#C9A227]/20 px-3 py-2">
@@ -355,8 +355,8 @@ function BookPreviewPanel({
         </button>
       </div>
 
-      {/* Book page viewport with cover-opening animation */}
-      <div className="relative flex-1 overflow-hidden bg-[#F2E8D5] text-[#3B2F23]">
+      {/* Book page viewport with realistic 3D hinged hardcover opening */}
+      <div className="book-physical-stage relative min-h-0 flex-1 bg-[#F2E8D5] text-[#3B2F23]">
         {/* Auto-play progress bar along top edge */}
         {status === 'ready' && !prefersReducedMotion && totalPages > 1 && !isLastPage && (
           <div
@@ -375,25 +375,63 @@ function BookPreviewPanel({
           </div>
         )}
 
-        {/* Subtle spine shadow inside left edge of open page */}
+        {/* Deep center gutter shadow along the left spine */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-4 bg-gradient-to-r from-[#3B2F23]/12 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-[#2b2016]/28 via-[#3B2F23]/12 to-transparent"
         />
 
+        {/* Dynamic shadow cast across the parchment page as the cover lifts open */}
         {!prefersReducedMotion && (
           <div
             aria-hidden="true"
-            className="book-preview-cover pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center text-white"
-            style={{ background: book.cover }}
+            className="book-physical-shadow pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-[#0B0B0C]/65 via-[#0B0B0C]/35 to-transparent"
+          />
+        )}
+
+        {/* Hinged 3D hardcover leaf (front cover + inside endpaper) */}
+        {!prefersReducedMotion && (
+          <div
+            aria-hidden="true"
+            className="book-physical-cover pointer-events-none absolute inset-0 z-30"
           >
-            <div className="absolute inset-3 border border-white/25" />
-            <span className="font-label text-[8px] uppercase tracking-[0.28em] text-white/75">
-              {book.genre}
-            </span>
-            <span className="mt-3 font-display text-2xl leading-tight text-white/95">
-              {book.title}
-            </span>
+            {/* Front face — matches the physical book cover on the shelf */}
+            <div
+              className="book-physical-face absolute inset-0 flex flex-col items-center justify-between overflow-hidden px-5 py-6 text-center text-white shadow-[4px_0_16px_rgba(0,0,0,0.4)]"
+              style={{ background: book.cover }}
+            >
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.28),rgba(11,11,12,0.44)_48%,rgba(11,11,12,0.78))]" />
+              <div className="absolute inset-y-0 left-0 w-[12px] bg-[linear-gradient(90deg,rgba(0,0,0,0.52)_0%,rgba(0,0,0,0.18)_45%,rgba(255,255,255,0.16)_68%,transparent_100%)]" />
+              <div className="absolute inset-2.5 border border-[#E8C87A]/30" />
+              <div className="absolute inset-[14px] border border-white/15" />
+
+              <span className="relative font-label text-[8px] uppercase tracking-[0.26em] text-[#F5E3B3]/85">
+                {book.genre}
+              </span>
+              <div className="relative flex flex-col items-center gap-2">
+                <span className="line-clamp-4 font-display text-xl leading-[1.12] text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                  {book.title}
+                </span>
+                <div className="flex items-center gap-2 text-[#E8C87A]/75">
+                  <span className="h-px w-6 bg-current" />
+                  <span className="text-[9px] leading-none">✦</span>
+                  <span className="h-px w-6 bg-current" />
+                </div>
+              </div>
+              <div className="relative flex max-w-full flex-col items-center gap-0.5">
+                <span className="line-clamp-1 max-w-full font-read text-xs italic text-white/85">
+                  {book.author}
+                </span>
+                <span className="font-label text-[8px] tracking-[0.2em] text-[#E8C87A]/70">
+                  {book.year}
+                </span>
+              </div>
+            </div>
+
+            {/* Back face — dark endpaper inside the opened front cover */}
+            <div className="book-physical-face book-physical-face-back absolute inset-0 border-r border-[#C9A227]/35 bg-[linear-gradient(135deg,#241c14_0%,#191410_100%)] shadow-[-4px_0_18px_rgba(0,0,0,0.5)]">
+              <div className="absolute inset-3 border border-[#C9A227]/20" />
+            </div>
           </div>
         )}
 

@@ -157,23 +157,34 @@
   }
 }
 
-@keyframes book-cover-open {
-  from {
-    transform: perspective(900px) rotateY(0deg);
+@keyframes book-cover-swing {
+  0% {
+    transform: rotateY(0deg);
   }
-  to {
-    transform: perspective(900px) rotateY(-135deg);
+  100% {
+    transform: rotateY(-162deg);
+  }
+}
+
+@keyframes book-shadow-lift {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
 @keyframes book-page-turn {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
+  0% {
+    opacity: 0.25;
+    transform: perspective(1000px) rotateY(-28deg);
+    transform-origin: left center;
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: perspective(1000px) rotateY(0deg);
+    transform-origin: left center;
   }
 }
 
@@ -187,18 +198,36 @@
 }
 
 .book-preview-panel {
-  animation: book-preview-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: book-preview-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.book-preview-cover {
+.book-physical-stage {
+  perspective: 1200px;
+  perspective-origin: left center;
+}
+
+.book-physical-cover {
   transform-origin: left center;
   transform-style: preserve-3d;
+  animation: book-cover-swing 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.book-physical-face {
   backface-visibility: hidden;
-  animation: book-cover-open 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-physical-face-back {
+  transform: rotateY(180deg);
+}
+
+.book-physical-shadow {
+  animation: book-shadow-lift 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .book-preview-page {
-  animation: book-page-turn 280ms ease-out both;
+  transform-origin: left center;
+  animation: book-page-turn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .book-preview-progress {
@@ -210,14 +239,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .book-preview-panel,
-  .book-preview-cover,
+  .book-physical-cover,
+  .book-physical-shadow,
   .book-preview-page,
   .book-preview-progress {
     animation: none !important;
     transition: none !important;
   }
 
-  .book-preview-cover {
+  .book-physical-cover,
+  .book-physical-shadow {
     display: none !important;
   }
 }
