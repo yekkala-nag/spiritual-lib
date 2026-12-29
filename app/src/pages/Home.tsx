@@ -27,6 +27,7 @@ import { fetchRemoteBooks, fetchRemoteShelf, syncRemoteShelf } from '@/lib/libra
 import { useBookPreview } from '@/hooks/use-book-preview'
 import { BookPreview } from '@/components/BookPreview'
 import type { Book, NoteItem } from '@/types/library'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -65,10 +66,10 @@ function IconAction({
   href?: string
   active?: boolean
 }) {
-  const className = `flex h-8 w-8 shrink-0 items-center justify-center border transition ${
+  const className = `flex h-10 w-10 shrink-0 items-center justify-center border transition sm:h-8 sm:w-8 ${
     active
       ? 'border-[#C9A227] bg-[#C9A227]/15 text-[#E8C87A]'
-      : 'border-[#C9A227]/25 text-[#9A948A] hover:border-[#C9A227]/60 hover:text-[#E8C87A]'
+      : 'border-[#C9A227]/25 text-[#B0A99D] hover:border-[#C9A227]/60 hover:text-[#E8C87A]'
   }`
 
   if (href) {
@@ -602,7 +603,7 @@ function BookCover({
       style={{ background: book.cover }}
     >
       {/* Contrast scrim for both dark and light gold gradients */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.28),rgba(11,11,12,0.44)_48%,rgba(11,11,12,0.78))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.34),rgba(11,11,12,0.48)_48%,rgba(11,11,12,0.82))]" />
       {/* Physical book spine crease & sheen */}
       <div
         aria-hidden="true"
@@ -923,12 +924,33 @@ function Home() {
   }
 
   function resetLibrary() {
+    const prevProgress = progress
+    const prevSaved = saved
+    const prevQuery = query
+    const prevGenre = genre
+    const prevProgressFilter = progressFilter
+    const prevSort = sort
+
     setProgress({})
     setSaved([])
     setQuery('')
     setGenre('All genres')
     setProgressFilter('all')
     setSort('featured')
+
+    toast('Library progress and filters reset', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          setProgress(prevProgress)
+          setSaved(prevSaved)
+          setQuery(prevQuery)
+          setGenre(prevGenre)
+          setProgressFilter(prevProgressFilter)
+          setSort(prevSort)
+        },
+      },
+    })
   }
 
   const dateLabel = new Date().toLocaleDateString(undefined, {
@@ -949,6 +971,12 @@ function Home() {
 
   return (
     <main className="min-h-screen overflow-x-hidden pb-24 text-[#E9E4D8] lg:pb-0">
+      <a
+        href="#collection"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:border focus:border-[#C9A227] focus:bg-[#141416] focus:px-4 focus:py-2 focus:font-label focus:text-xs focus:uppercase focus:tracking-[0.16em] focus:text-[#F5E3B3]"
+      >
+        Skip to collection
+      </a>
       {/* Icon rail — desktop */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center justify-between border-r border-[#C9A227]/25 bg-[#0B0B0C]/95 py-7 backdrop-blur lg:flex">
         <div className="flex flex-col items-center gap-8">
@@ -1228,7 +1256,7 @@ function Home() {
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search title, author, theme…"
                     aria-label="Search the library"
-                    className="h-10 w-full border border-[#C9A227]/25 bg-transparent pl-10 pr-3 font-read text-sm text-[#E9E4D8] placeholder:text-[#9A948A]/70 focus:border-[#C9A227]/60 focus:outline-none"
+                    className="h-10 w-full border border-[#C9A227]/25 bg-transparent pl-10 pr-3 font-read text-sm text-[#E9E4D8] placeholder:text-[#B0A99D]/80 focus:border-[#C9A227]/60 focus:outline-none"
                   />
                 </label>
                 <Select value={sort} onValueChange={(value) => setSort(value as SortOption)}>
@@ -1255,10 +1283,10 @@ function Home() {
                     type="button"
                     aria-pressed={progressFilter === option.value}
                     onClick={() => setProgressFilter(option.value)}
-                    className={`px-3 py-1.5 font-label text-[9px] uppercase tracking-[0.18em] transition ${
+                    className={`px-3 py-1.5 font-label text-[11px] uppercase tracking-[0.12em] transition ${
                       progressFilter === option.value
                         ? 'bg-[#C9A227] text-[#0B0B0C]'
-                        : 'text-[#9A948A] hover:text-[#E8C87A]'
+                        : 'text-[#B0A99D] hover:text-[#E8C87A]'
                     }`}
                   >
                     {option.label}
@@ -1274,10 +1302,10 @@ function Home() {
                   type="button"
                   aria-pressed={genre === option}
                   onClick={() => setGenre(option)}
-                  className={`shrink-0 border px-3 py-1.5 font-label text-[9px] uppercase tracking-[0.16em] transition ${
+                  className={`shrink-0 border px-3 py-1.5 font-label text-[11px] uppercase tracking-[0.12em] transition ${
                     genre === option
-                      ? 'border-[#C9A227] text-[#F5E3B3]'
-                      : 'border-[#C9A227]/20 text-[#9A948A] hover:border-[#C9A227]/50 hover:text-[#E8C87A]'
+                      ? 'border-[#C9A227] bg-[#C9A227]/15 text-[#F5E3B3]'
+                      : 'border-[#C9A227]/20 text-[#B0A99D] hover:border-[#C9A227]/50 hover:text-[#E8C87A]'
                   }`}
                 >
                   {option}
@@ -1613,7 +1641,7 @@ function Home() {
               key={item.label}
               type="button"
               onClick={() => scrollToId(item.target)}
-              className="flex flex-col items-center gap-1.5 py-3 font-label text-[8px] uppercase tracking-[0.18em] text-[#9A948A] transition hover:text-[#E8C87A]"
+              className="flex min-h-[52px] flex-col items-center justify-center gap-1 py-2.5 font-label text-[11px] uppercase tracking-[0.1em] text-[#B0A99D] transition hover:text-[#E8C87A]"
             >
               <Icon className="h-4 w-4" />
               {item.label}

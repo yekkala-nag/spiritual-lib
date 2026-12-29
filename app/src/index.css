@@ -45,7 +45,7 @@
     --sn-parchment: #f2e8d5;
     --sn-parchment-ink: #3b2f23;
     --sn-text: #e9e4d8;
-    --sn-muted: #9a948a;
+    --sn-muted: #b0a99d;
   }
 
   .dark {
@@ -117,6 +117,12 @@
     background: rgba(201, 162, 39, 0.28);
     border-radius: 999px;
   }
+
+  /* Consistent keyboard focus ring across all interactive elements */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #c9a227;
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {
@@ -157,10 +163,10 @@
 
 @keyframes book3d-open-tilt {
   0% {
-    transform: translateX(0px) rotateX(12deg) rotateY(-18deg) rotateZ(-1deg);
+    transform: translateX(0px) scale(0.84) rotateX(14deg) rotateY(-16deg) rotateZ(-1deg);
   }
   100% {
-    transform: translateX(var(--book-half-w, 100px)) rotateX(8deg) rotateY(-2deg) rotateZ(0deg);
+    transform: translateX(var(--book-half-w, 110px)) scale(1) rotateX(7deg) rotateY(-1deg) rotateZ(0deg);
   }
 }
 

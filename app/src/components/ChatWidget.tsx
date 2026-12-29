@@ -80,6 +80,18 @@ export default function ChatWidget() {
     return () => abortRef.current?.abort()
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
   const saveCfg = (next: LlmConfig) => {
     setCfg(next)
     localStorage.setItem(CFG_KEY, JSON.stringify(next))
@@ -191,15 +203,22 @@ export default function ChatWidget() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open library assistant"
+        aria-label={open ? 'Close library assistant' : 'Open library assistant'}
+        aria-expanded={open}
         className="fixed bottom-20 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-[#C9A227]/40 bg-[#141416] text-[#E8C87A] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] transition hover:border-[#C9A227]/80 hover:text-[#F5E3B3] lg:bottom-5 lg:right-5"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </button>
 
       {open && (
-        <div className="fixed bottom-36 right-4 z-50 flex h-[560px] w-[380px] max-w-[92vw] flex-col overflow-hidden rounded-none border border-[#C9A227]/30 bg-[#0B0B0C] text-[#E9E4D8] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] lg:bottom-20 lg:right-5">
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label="Library Assistant"
+          className="fixed bottom-36 right-4 z-50 flex h-[560px] w-[380px] max-w-[92vw] flex-col overflow-hidden rounded-none border border-[#C9A227]/30 bg-[#0B0B0C] text-[#E9E4D8] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] lg:bottom-20 lg:right-5"
+        >
           <div className="flex items-center justify-between border-b border-[#C9A227]/25 bg-[#141416] px-4 py-3 text-[#F5E3B3]">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#C9A227]" />
@@ -224,37 +243,41 @@ export default function ChatWidget() {
           </div>
 
           {showSettings && (
-            <div className="space-y-2 border-b border-[#C9A227]/25 bg-[#141416] px-4 py-3 font-label text-[10px] tracking-[0.04em] text-[#9A948A]">
-              <p className="font-label text-[9px] uppercase tracking-[0.18em] text-[#C9A227]">LLM configuration (any OpenAI-compatible API)</p>
+            <div className="space-y-2 border-b border-[#C9A227]/25 bg-[#141416] px-4 py-3 font-label text-[11px] tracking-[0.02em] text-[#B0A99D]">
+              <p className="font-label text-[11px] uppercase tracking-[0.14em] text-[#C9A227]">LLM configuration (any OpenAI-compatible API)</p>
               <input
+                aria-label="LLM API endpoint URL"
                 value={cfg.endpoint}
                 onChange={(e) => saveCfg({ ...cfg, endpoint: e.target.value })}
                 placeholder="Endpoint, e.g. https://api.openai.com/v1/chat/completions"
-                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-2 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <input
+                aria-label="LLM API key"
                 value={cfg.key}
                 onChange={(e) => saveCfg({ ...cfg, key: e.target.value })}
                 placeholder="API key (stored only in this browser)"
                 type="password"
-                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-2 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <input
+                aria-label="LLM model name"
                 value={cfg.model}
                 onChange={(e) => saveCfg({ ...cfg, model: e.target.value })}
                 placeholder="Model, e.g. gpt-4o-mini, llama-3.1-70b, mistral-large"
-                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-1.5 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
+                className="w-full rounded-none border border-[#C9A227]/25 bg-[#0B0B0C] px-2.5 py-2 text-[#E9E4D8] outline-none focus:border-[#C9A227]/70"
               />
               <div className="flex items-center gap-2 pt-1">
                 <button
+                  type="button"
                   onClick={testConnection}
                   className="rounded-none border border-[#C9A227]/40 px-3 py-1.5 text-[#E8C87A] transition hover:bg-[#C9A227]/10"
                 >
                   Test connection
                 </button>
-                <span className="text-[#9A948A]">{testStatus}</span>
+                <span className="text-[#B0A99D]">{testStatus}</span>
               </div>
-              <p className="text-[11px] leading-snug text-[#9A948A]">
+              <p className="text-[11px] leading-snug text-[#B0A99D]">
                 Works with OpenAI, OpenRouter, Groq, Together, Mistral, Ollama (http://localhost:11434/v1/chat/completions),
                 LM Studio and any compatible endpoint. Without a key I still search the library locally and DuckDuckGo externally.
               </p>
@@ -303,19 +326,21 @@ export default function ChatWidget() {
           </div>
 
           <div className="flex items-center gap-2 border-t border-[#C9A227]/25 bg-[#141416] px-3 py-2.5">
-            <Globe className="h-4 w-4 shrink-0 text-[#C9A227]/70" />
+            <Globe className="h-4 w-4 shrink-0 text-[#C9A227]/70" aria-hidden="true" />
             <input
+              aria-label="Ask the library assistant"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
               placeholder="Ask about any book, topic, or the web…"
-              className="flex-1 bg-transparent font-read text-sm text-[#E9E4D8] outline-none placeholder:text-[#9A948A]/70"
+              className="flex-1 bg-transparent font-read text-sm text-[#E9E4D8] outline-none placeholder:text-[#B0A99D]/80"
             />
             <button
+              type="button"
               onClick={handleSend}
               disabled={busy}
-              aria-label="Send"
-              className="rounded-full bg-[#C9A227] p-2 text-[#0B0B0C] transition hover:bg-[#E8C87A] disabled:opacity-40"
+              aria-label="Send message"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C9A227] text-[#0B0B0C] transition hover:bg-[#E8C87A] disabled:opacity-40 sm:h-8 sm:w-8"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>

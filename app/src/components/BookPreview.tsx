@@ -45,10 +45,10 @@ export type BookPreviewProps = {
 
 type PreviewStatus = 'loading' | 'ready' | 'empty' | 'error'
 
-const DEFAULT_PAGE_WIDTH = 220
-const DEFAULT_PAGE_HEIGHT = 296
-const CONTROLS_HEIGHT = 44
-const VIEWPORT_PADDING = 14
+const DEFAULT_PAGE_WIDTH = 240
+const DEFAULT_PAGE_HEIGHT = 320
+const CONTROLS_HEIGHT = 52
+const VIEWPORT_PADDING = 16
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 function subscribeReducedMotion(callback: () => void): () => void {
@@ -74,14 +74,12 @@ function usePrefersReducedMotion(): boolean {
   )
 }
 
-function computeSpreadGeometry(anchorRect: DOMRect | null): {
-  overlayStyle: CSSProperties
+function computeSpreadGeometry(): {
   pageWidth: number
   pageHeight: number
 } {
   if (typeof window === 'undefined') {
     return {
-      overlayStyle: { width: DEFAULT_PAGE_WIDTH * 2 },
       pageWidth: DEFAULT_PAGE_WIDTH,
       pageHeight: DEFAULT_PAGE_HEIGHT,
     }
@@ -91,43 +89,14 @@ function computeSpreadGeometry(anchorRect: DOMRect | null): {
   const vh = window.innerHeight
 
   const maxSpreadWidth = Math.max(280, vw - VIEWPORT_PADDING * 2)
-  const maxPageWidth = Math.min(250, Math.floor(maxSpreadWidth / 2))
-  const baseWidth = anchorRect && anchorRect.width > 0 ? anchorRect.width : DEFAULT_PAGE_WIDTH
-  const pageWidth = Math.max(145, Math.min(Math.round(baseWidth), maxPageWidth))
+  const maxPageWidth = Math.min(270, Math.floor(maxSpreadWidth / 2))
+  const pageWidth = Math.max(150, Math.min(DEFAULT_PAGE_WIDTH, maxPageWidth))
 
-  const maxHeight = Math.max(220, vh - VIEWPORT_PADDING * 2 - CONTROLS_HEIGHT - 16)
+  const maxHeight = Math.max(220, vh - VIEWPORT_PADDING * 2 - CONTROLS_HEIGHT - 24)
   const desiredHeight = Math.round(pageWidth * 1.34)
   const pageHeight = Math.max(210, Math.min(desiredHeight, maxHeight))
 
-  const spreadWidth = pageWidth * 2
-  const totalHeight = pageHeight + CONTROLS_HEIGHT
-
-  let left: number
-  let top: number
-
-  if (!anchorRect || (anchorRect.width === 0 && anchorRect.height === 0)) {
-    left = Math.round((vw - spreadWidth) / 2)
-    top = Math.round((vh - totalHeight) / 2)
-  } else {
-    // Center the 3D open spread directly over the same book card, clamped to viewport.
-    const anchorCenterX = anchorRect.left + anchorRect.width / 2
-    const anchorCenterY = anchorRect.top + anchorRect.height / 2
-    left = Math.round(anchorCenterX - spreadWidth / 2)
-    top = Math.round(anchorCenterY - pageHeight / 2)
-  }
-
-  left = Math.max(VIEWPORT_PADDING, Math.min(left, vw - spreadWidth - VIEWPORT_PADDING))
-  top = Math.max(VIEWPORT_PADDING, Math.min(top, vh - totalHeight - VIEWPORT_PADDING))
-
-  return {
-    overlayStyle: {
-      top,
-      left,
-      width: spreadWidth,
-    },
-    pageWidth,
-    pageHeight,
-  }
+  return { pageWidth, pageHeight }
 }
 
 function PageContent({
@@ -146,23 +115,23 @@ function PageContent({
       {side === 'right' && <div className="book3d-gutter" aria-hidden="true" />}
       <div className="relative z-[2] min-h-0 flex-1 overflow-y-auto pr-1">
         {page.title && (
-          <p className="mb-1.5 font-label text-[8px] uppercase tracking-[0.2em] text-[#8B6F2E]">
+          <p className="mb-1.5 font-label text-[11px] uppercase tracking-[0.14em] text-[#7A5E1E]">
             {page.title}
           </p>
         )}
-        <p className="whitespace-pre-line font-read text-[12px] leading-[1.58] text-[#2F251B]">
+        <p className="whitespace-pre-line font-read text-[13px] leading-[1.6] text-[#2F251B]">
           {page.text}
         </p>
       </div>
       <div className="relative z-[2] mt-2 flex items-center justify-between border-t border-[#d8c8a8] pt-1.5">
-        <span className="font-label text-[8px] tracking-[0.14em] text-[#7A6850]">
+        <span className="font-label text-[11px] tracking-[0.08em] text-[#6B5A44]">
           p. {page.index}
         </span>
         {showReadCta && onReadFullBook && (
           <button
             type="button"
             onClick={onReadFullBook}
-            className="pointer-events-auto bg-[#C9A227] px-2 py-0.5 font-label text-[8px] uppercase tracking-[0.14em] text-[#0B0B0C] transition hover:bg-[#E8C87A]"
+            className="pointer-events-auto bg-[#C9A227] px-2.5 py-1 font-label text-[11px] uppercase tracking-[0.1em] text-[#0B0B0C] transition hover:bg-[#E8C87A]"
           >
             Read full
           </button>
@@ -201,7 +170,6 @@ type BookSheet = {
 
 function BookPreviewPanel({
   book,
-  anchorRect,
   triggerElement,
   isHoveringPreview,
   config,
@@ -394,7 +362,7 @@ function BookPreviewPanel({
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [onClose, triggerElement])
 
-  const { overlayStyle, pageWidth, pageHeight } = computeSpreadGeometry(anchorRect)
+  const { pageWidth, pageHeight } = computeSpreadGeometry()
   const playLabel = effectiveIsPlaying ? 'Pause auto-play' : 'Play auto-play'
 
   const handleOpenFull = useCallback(() => {
@@ -410,18 +378,28 @@ function BookPreviewPanel({
 
   return createPortal(
     <div
-      ref={panelRef}
-      role="dialog"
-      aria-modal="false"
-      aria-label={`Preview of ${book.title}`}
-      style={overlayStyle}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
-      className="book3d-overlay fixed z-50 flex flex-col items-center gap-3"
+      className="book3d-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose({ restoreFocus: false })
+        }
+      }}
     >
-      {/* 3D open hardcover book stage */}
-      <div className="book3d-stage flex w-full items-center justify-center py-2">
-        <div className="book3d" style={bookStyle}>
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="false"
+        aria-label={`Preview of ${book.title}`}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        className="flex flex-col items-center gap-4"
+      >
+        {/* 3D open hardcover book stage */}
+        <div
+          className="book3d-stage flex items-center justify-center py-2"
+          style={{ width: pageWidth * 2 }}
+        >
+          <div className="book3d" style={bookStyle}>
           {/* Real 3D book geometry */}
           <div className="book3d-desk-shadow" aria-hidden="true" />
           <div className="book3d-spine" aria-hidden="true" />
@@ -596,31 +574,31 @@ function BookPreviewPanel({
       </div>
 
       {/* Compact floating control pill beneath the 3D book */}
-      <div className="flex items-center gap-1.5 border border-[#C9A227]/40 bg-[#141416]/95 px-2.5 py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] backdrop-blur">
+      <div className="flex items-center gap-1.5 border border-[#C9A227]/45 bg-[#141416]/95 px-3 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.65)] backdrop-blur">
         <button
           type="button"
           onClick={togglePlay}
           disabled={status !== 'ready' || prefersReducedMotion || isLastPage || totalPages <= 1}
           aria-label={playLabel}
           aria-pressed={effectiveIsPlaying}
-          className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+          className="flex h-9 w-9 items-center justify-center border border-[#C9A227]/30 text-[#B0A99D] transition hover:border-[#C9A227]/70 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7"
         >
-          {effectiveIsPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+          {effectiveIsPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
         <button
           type="button"
           onClick={goPrev}
           disabled={status !== 'ready' || currentPage <= 0}
           aria-label="Previous preview page"
-          className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+          className="flex h-9 w-9 items-center justify-center border border-[#C9A227]/30 text-[#B0A99D] transition hover:border-[#C9A227]/70 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7"
         >
-          <ChevronLeft className="h-3 w-3" />
+          <ChevronLeft className="h-3.5 w-3.5" />
         </button>
         <span
           aria-label={
             totalPages > 0 ? `Page ${currentPage + 1} of ${totalPages}` : 'No pages'
           }
-          className="min-w-[36px] text-center font-label text-[9px] tracking-[0.12em] text-[#E8C87A]"
+          className="min-w-[44px] text-center font-label text-[11px] tracking-[0.1em] text-[#E8C87A]"
         >
           {totalPages > 0 ? `${currentPage + 1} / ${totalPages}` : '—'}
         </span>
@@ -629,28 +607,29 @@ function BookPreviewPanel({
           onClick={goNext}
           disabled={status !== 'ready' || isLastPage}
           aria-label="Next preview page"
-          className="flex h-6 w-6 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+          className="flex h-9 w-9 items-center justify-center border border-[#C9A227]/30 text-[#B0A99D] transition hover:border-[#C9A227]/70 hover:text-[#E8C87A] disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7"
         >
-          <ChevronRight className="h-3 w-3" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
-        <div className="mx-0.5 h-4 w-px bg-[#C9A227]/25" aria-hidden="true" />
+        <div className="mx-0.5 h-5 w-px bg-[#C9A227]/25" aria-hidden="true" />
         <button
           type="button"
           onClick={handleOpenFull}
           aria-label={`Read full book: ${book.title}`}
-          className="flex h-6 shrink-0 items-center gap-1 bg-[#C9A227] px-2 font-label text-[9px] uppercase tracking-[0.12em] text-[#0B0B0C] transition hover:bg-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5E3B3]"
+          className="flex h-9 shrink-0 items-center gap-1.5 bg-[#C9A227] px-3 font-label text-[11px] uppercase tracking-[0.1em] text-[#0B0B0C] transition hover:bg-[#E8C87A] sm:h-7 sm:px-2.5"
         >
-          <BookOpen className="h-3 w-3" />
+          <BookOpen className="h-3.5 w-3.5" />
           <span>Read</span>
         </button>
         <button
           type="button"
           onClick={() => onClose({ restoreFocus: true })}
           aria-label="Close preview"
-          className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#C9A227]/25 text-[#9A948A] transition hover:border-[#C9A227]/60 hover:text-[#E8C87A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#C9A227]/30 text-[#B0A99D] transition hover:border-[#C9A227]/70 hover:text-[#E8C87A] sm:h-7 sm:w-7"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" />
         </button>
+      </div>
       </div>
     </div>,
     document.body,
