@@ -564,14 +564,103 @@ function readStoredProgress(): Record<string, number> {
   }
 }
 
-function getInitials(title: string) {
-  return title
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
+function BookCover({
+  book,
+  size = 'md',
+  progress,
+}: {
+  book: Book
+  size?: 'sm' | 'md' | 'lg'
+  progress?: number
+}) {
+  if (size === 'sm') {
+    return (
+      <div
+        className="relative h-24 w-[68px] shrink-0 overflow-hidden border border-[#C9A227]/35 shadow-[0_8px_18px_rgba(0,0,0,0.45)]"
+        style={{ background: book.cover }}
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.22),rgba(11,11,12,0.72))]" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-[6px] bg-[linear-gradient(90deg,rgba(0,0,0,0.48),rgba(255,255,255,0.14)_65%,transparent)]"
+        />
+        <div className="absolute inset-1.5 border border-[#E8C87A]/25" />
+        <div className="absolute inset-0 flex items-center justify-center px-2 text-center">
+          <span className="line-clamp-3 font-display text-[11px] leading-[1.1] text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
+            {book.title}
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  const isLarge = size === 'lg'
+
+  return (
+    <div
+      className="relative aspect-[3/4] w-full overflow-hidden"
+      style={{ background: book.cover }}
+    >
+      {/* Contrast scrim for both dark and light gold gradients */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.28),rgba(11,11,12,0.44)_48%,rgba(11,11,12,0.78))]" />
+      {/* Physical book spine crease & sheen */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[12px] bg-[linear-gradient(90deg,rgba(0,0,0,0.52)_0%,rgba(0,0,0,0.18)_45%,rgba(255,255,255,0.16)_68%,transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.08)_0%,transparent_38%)]"
+      />
+      {/* Delicate gold double-frame border */}
+      <div className="absolute inset-2.5 border border-[#E8C87A]/30" />
+      <div className="absolute inset-[14px] border border-white/15" />
+
+      <div
+        className={`relative flex h-full flex-col items-center justify-between text-center text-white ${
+          isLarge ? 'px-7 py-8' : 'px-5 py-6'
+        }`}
+      >
+        <span className="font-label text-[8px] uppercase tracking-[0.26em] text-[#F5E3B3]/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+          {book.genre}
+        </span>
+
+        <div className="flex flex-col items-center gap-2.5">
+          <span
+            className={`line-clamp-4 font-display leading-[1.12] tracking-[0.015em] text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
+              isLarge ? 'text-3xl sm:text-[2rem]' : 'text-[1.15rem] sm:text-[1.35rem]'
+            }`}
+          >
+            {book.title}
+          </span>
+          <div className="flex items-center gap-2 text-[#E8C87A]/75" aria-hidden="true">
+            <span className="h-px w-6 bg-current" />
+            <span className="text-[9px] leading-none">✦</span>
+            <span className="h-px w-6 bg-current" />
+          </div>
+        </div>
+
+        <div className="flex max-w-full flex-col items-center gap-0.5">
+          <span
+            className={`line-clamp-1 max-w-full font-read italic text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)] ${
+              isLarge ? 'text-sm' : 'text-xs'
+            }`}
+          >
+            {book.author}
+          </span>
+          <span className="font-label text-[8px] tracking-[0.2em] text-[#E8C87A]/70">
+            {book.year}
+          </span>
+        </div>
+      </div>
+
+      {typeof progress === 'number' && progress > 0 && (
+        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-black/45">
+          <div className="h-full bg-[#F5E3B3]" style={{ width: `${progress}%` }} />
+        </div>
+      )}
+    </div>
+  )
 }
 
 function clampProgress(value: number) {
@@ -1014,25 +1103,8 @@ function Home() {
 
                 <div className="relative mx-auto w-full max-w-[300px]">
                   <div className="absolute -inset-4 bg-[radial-gradient(circle,rgba(201,162,39,0.18),transparent_68%)] blur-xl" />
-                  <div className="relative border border-[#C9A227]/40 p-2">
-                    <div
-                      className="relative aspect-[3/4] w-full overflow-hidden"
-                      style={{ background: featured.cover }}
-                    >
-                      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.06),rgba(11,11,12,0.55))]" />
-                      <div className="absolute inset-3 border border-white/20" />
-                      <div className="absolute inset-0 flex flex-col items-center justify-between p-6 text-center text-white">
-                        <span className="font-label text-[8px] uppercase tracking-[0.3em] text-white/70">
-                          {featured.genre}
-                        </span>
-                        <span className="font-display text-5xl tracking-[0.08em] text-white/95">
-                          {getInitials(featured.title)}
-                        </span>
-                        <span className="font-display text-lg leading-tight text-white/95">
-                          {featured.title}
-                        </span>
-                      </div>
-                    </div>
+                  <div className="relative border border-[#C9A227]/40 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+                    <BookCover book={featured} size="lg" />
                   </div>
                 </div>
               </div>
@@ -1101,10 +1173,7 @@ function Home() {
                       className="min-w-[264px] max-w-[300px] flex-1 snap-start border border-[#C9A227]/20 bg-[#141416] p-4"
                     >
                       <div className="flex gap-4">
-                        <div
-                          className="h-24 w-[68px] shrink-0 border border-[#C9A227]/25"
-                          style={{ background: book.cover }}
-                        />
+                        <BookCover book={book} size="sm" />
                         <div className="min-w-0 flex-1">
                           <p className="font-label text-[8px] uppercase tracking-[0.22em] text-[#C9A227]">
                             {book.genre}
@@ -1276,59 +1345,19 @@ function Home() {
                             }}
                             aria-label={`Open ${book.title} in reader`}
                             aria-expanded={bookPreview.config.enabled ? bookPreview.activeBook?.id === book.id : undefined}
-                            className="relative block w-full overflow-hidden border border-[#C9A227]/20 text-left transition duration-500 hover:border-[#C9A227]/60 focus-visible:border-[#C9A227] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
+                            className="relative block w-full overflow-hidden border border-[#C9A227]/25 text-left shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition duration-300 hover:-translate-y-1 hover:border-[#C9A227]/70 hover:shadow-[0_18px_36px_rgba(0,0,0,0.6),0_0_24px_rgba(201,162,39,0.12)] focus-visible:border-[#C9A227] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
                           >
-                            <div
-                              className="relative aspect-[3/4] w-full"
-                              style={{ background: book.cover }}
-                            >
-                              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,12,0.24),rgba(11,11,12,0.42)_50%,rgba(11,11,12,0.76))]" />
-                              <div className="absolute inset-3 border border-white/20" />
-                              <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-6 text-center text-white">
-                                <span className="font-label text-[8px] uppercase tracking-[0.24em] text-white/75">
-                                  {book.genre}
-                                </span>
-                                <div className="flex flex-col items-center gap-2.5">
-                                  <span className="line-clamp-4 font-display text-xl leading-[1.15] tracking-[0.02em] text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-2xl">
-                                    {book.title}
-                                  </span>
-                                  <span aria-hidden="true" className="h-px w-8 bg-white/35" />
-                                </div>
-                                <span className="line-clamp-1 max-w-full font-read text-xs italic text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
-                                  {book.author}
-                                </span>
-                              </div>
-                              {value > 0 && (
-                                <div className="absolute inset-x-0 bottom-0 h-[2px] bg-black/40">
-                                  <div
-                                    className="h-full bg-[#F5E3B3]"
-                                    style={{ width: `${value}%` }}
-                                  />
-                                </div>
-                              )}
-                            </div>
+                            <BookCover book={book} size="md" progress={value} />
                           </button>
 
-                          <div className="mt-3 flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="line-clamp-2 font-display text-xl leading-tight text-[#E9E4D8] transition group-hover:text-[#F5E3B3]">
-                                {book.title}
-                              </h3>
-                              <p className="mt-1 truncate font-read text-sm text-[#9A948A]">
-                                {book.author}
-                              </p>
-                            </div>
-                            <span className="flex shrink-0 items-center gap-1 font-label text-[9px] tracking-[0.1em] text-[#C9A227]">
+                          <div className="mt-3 flex items-center justify-between gap-2 font-label text-[9px] uppercase tracking-[0.16em] text-[#9A948A]">
+                            <span>
+                              {isFinished ? 'Finished' : value > 0 ? `Reading · ${value}%` : `${book.pages} pp`}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1 tracking-[0.1em] text-[#C9A227]">
                               <Star className="h-3 w-3 fill-current" />
                               {book.rating.toFixed(1)}
                             </span>
-                          </div>
-
-                          <div className="mt-2 flex items-center justify-between font-label text-[9px] uppercase tracking-[0.16em] text-[#9A948A]">
-                            <span>
-                              {isFinished ? 'Finished' : value > 0 ? 'Reading' : 'Unread'}
-                            </span>
-                            <span>{value}%</span>
                           </div>
                           <div className="mt-1.5 h-px w-full bg-[#C9A227]/15">
                             <div

@@ -333,7 +333,7 @@ function BookPreviewPanel({
       style={panelStyle}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      className="book-preview-panel fixed z-50 flex flex-col overflow-hidden border border-[#C9A227]/45 bg-[#141416] text-[#E9E4D8] shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
+      className="book-preview-panel fixed z-50 flex flex-col overflow-hidden border border-[#C9A227]/50 bg-[#141416] text-[#E9E4D8] shadow-[0_24px_64px_rgba(0,0,0,0.78),3px_0_0_#e7dbc2,5px_0_0_#2b2620,7px_0_0_#dfd1b4]"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 border-b border-[#C9A227]/20 px-3 py-2">
@@ -357,6 +357,30 @@ function BookPreviewPanel({
 
       {/* Book page viewport with cover-opening animation */}
       <div className="relative flex-1 overflow-hidden bg-[#F2E8D5] text-[#3B2F23]">
+        {/* Auto-play progress bar along top edge */}
+        {status === 'ready' && !prefersReducedMotion && totalPages > 1 && !isLastPage && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] bg-[#9C7B1C]/15"
+          >
+            <div
+              key={currentPage}
+              className="book-preview-progress h-full w-full bg-[#C9A227]"
+              style={{
+                animationDuration: `${config.pageIntervalMs}ms`,
+                animationPlayState:
+                  effectiveIsPlaying && !isHoveringPreview ? 'running' : 'paused',
+              }}
+            />
+          </div>
+        )}
+
+        {/* Subtle spine shadow inside left edge of open page */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-4 bg-gradient-to-r from-[#3B2F23]/12 to-transparent"
+        />
+
         {!prefersReducedMotion && (
           <div
             aria-hidden="true"
@@ -373,7 +397,7 @@ function BookPreviewPanel({
           </div>
         )}
 
-        <div className="relative z-10 flex h-full flex-col overflow-y-auto px-5 py-4">
+        <div className="relative z-[5] flex h-full flex-col overflow-y-auto px-5 py-4">
           {status === 'loading' && (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-[#6F5C45]">
               <Loader2 className="h-5 w-5 animate-spin text-[#9C7B1C]" />
@@ -405,7 +429,7 @@ function BookPreviewPanel({
           )}
 
           {status === 'ready' && activePage && (
-            <div key={activePage.index} className="book-preview-page flex-1">
+            <div key={activePage.index} className="book-preview-page flex-1 pb-6">
               {activePage.title && (
                 <p className="mb-2 font-label text-[9px] uppercase tracking-[0.2em] text-[#8B6F2E]">
                   {activePage.title}
@@ -417,6 +441,14 @@ function BookPreviewPanel({
             </div>
           )}
         </div>
+
+        {/* Soft bottom fade so excerpt text tapers gracefully */}
+        {status === 'ready' && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-[#F2E8D5] via-[#F2E8D5]/75 to-transparent"
+          />
+        )}
       </div>
 
       {/* Screen-reader live region: updated ONLY on user-initiated page turns */}

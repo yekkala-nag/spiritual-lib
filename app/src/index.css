@@ -177,6 +177,15 @@
   }
 }
 
+@keyframes book-autoplay-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .book-preview-panel {
   animation: book-preview-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -192,10 +201,18 @@
   animation: book-page-turn 280ms ease-out both;
 }
 
+.book-preview-progress {
+  transform-origin: left center;
+  animation-name: book-autoplay-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .book-preview-panel,
   .book-preview-cover,
-  .book-preview-page {
+  .book-preview-page,
+  .book-preview-progress {
     animation: none !important;
     transition: none !important;
   }
