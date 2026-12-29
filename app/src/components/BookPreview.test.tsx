@@ -246,6 +246,33 @@ describe('BookPreview', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('stays open when leaving trigger is ignored after opening in Reading Desk mode, and closes on leaving preview', async () => {
+    render(<ShelfHarness />)
+    const trigger = screen.getByTestId('book-book-alpha')
+
+    fireEvent.pointerEnter(trigger)
+    act(() => {
+      vi.advanceTimersByTime(BOOK_PREVIEW_CONFIG.hoverOpenDelayMs)
+    })
+    await flushPromises()
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toBeInTheDocument()
+
+    // Moving onto the Reading Desk pauses auto-play; leaving it closes after 300 ms.
+    fireEvent.pointerEnter(dialog)
+    fireEvent.pointerLeave(dialog)
+    act(() => {
+      vi.advanceTimersByTime(BOOK_PREVIEW_CONFIG.closeDelayMs - 20)
+    })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(30)
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('supports keyboard open, arrows, Esc close, and restores focus', async () => {
     render(<ShelfHarness />)
     const trigger = screen.getByTestId('book-book-alpha')

@@ -1341,8 +1341,13 @@ function Home() {
                               }
                             }}
                             onPointerLeave={(event) => {
+                              // Cancel pending open timer on quick sweeps.
+                              // Once the centered Reading Desk is open, its backdrop sits
+                              // over the card and causes a synthetic pointerleave — closing
+                              // is handled by leaving the preview, clicking the backdrop,
+                              // clicking Close, or pressing Esc.
                               if (event.pointerType === 'mouse' && bookPreview.config.enabled) {
-                                bookPreview.scheduleClose()
+                                bookPreview.cancelTimers()
                               }
                             }}
                             onPointerDown={(event) => {

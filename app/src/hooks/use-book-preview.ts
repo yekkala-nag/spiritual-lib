@@ -67,6 +67,7 @@ export function useBookPreview(
       clearCloseTimer()
       triggerRef.current = element
       activeBookIdRef.current = book.id
+      hoveringTriggerRef.current = false
       setTriggerElement(element)
       setAnchorRect(element.getBoundingClientRect())
       setActiveBook(book)
