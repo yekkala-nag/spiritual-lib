@@ -1131,7 +1131,7 @@ function Home() {
 
                 <div className="relative mx-auto w-full max-w-[300px]">
                   <div className="absolute -inset-4 bg-[radial-gradient(circle,rgba(201,162,39,0.18),transparent_68%)] blur-xl" />
-                  <div className="relative border border-[#C9A227]/40 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+                  <div className="relative overflow-hidden border border-[#C9A227]/45 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
                     <BookCover book={featured} size="lg" />
                   </div>
                 </div>

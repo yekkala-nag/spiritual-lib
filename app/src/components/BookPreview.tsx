@@ -45,10 +45,10 @@ export type BookPreviewProps = {
 
 type PreviewStatus = 'loading' | 'ready' | 'empty' | 'error'
 
-const DEFAULT_PAGE_WIDTH = 240
-const DEFAULT_PAGE_HEIGHT = 320
-const CONTROLS_HEIGHT = 52
-const VIEWPORT_PADDING = 16
+const DEFAULT_PAGE_WIDTH = 300
+const DEFAULT_PAGE_HEIGHT = 400
+const CONTROLS_HEIGHT = 56
+const VIEWPORT_PADDING = 20
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 function subscribeReducedMotion(callback: () => void): () => void {
@@ -88,13 +88,13 @@ function computeSpreadGeometry(): {
   const vw = window.innerWidth
   const vh = window.innerHeight
 
-  const maxSpreadWidth = Math.max(280, vw - VIEWPORT_PADDING * 2)
-  const maxPageWidth = Math.min(270, Math.floor(maxSpreadWidth / 2))
-  const pageWidth = Math.max(150, Math.min(DEFAULT_PAGE_WIDTH, maxPageWidth))
+  const maxSpreadWidth = Math.max(300, vw - VIEWPORT_PADDING * 2)
+  const maxPageWidth = Math.min(340, Math.floor(maxSpreadWidth / 2))
+  const pageWidth = Math.max(155, Math.min(DEFAULT_PAGE_WIDTH, maxPageWidth))
 
-  const maxHeight = Math.max(220, vh - VIEWPORT_PADDING * 2 - CONTROLS_HEIGHT - 24)
-  const desiredHeight = Math.round(pageWidth * 1.34)
-  const pageHeight = Math.max(210, Math.min(desiredHeight, maxHeight))
+  const maxHeight = Math.max(240, vh - VIEWPORT_PADDING * 2 - CONTROLS_HEIGHT - 24)
+  const desiredHeight = Math.round(pageWidth * 1.32)
+  const pageHeight = Math.max(220, Math.min(desiredHeight, maxHeight))
 
   return { pageWidth, pageHeight }
 }
@@ -102,40 +102,32 @@ function computeSpreadGeometry(): {
 function PageContent({
   page,
   side,
-  onReadFullBook,
-  showReadCta = false,
 }: {
   page: PreviewPage
   side: 'left' | 'right'
-  onReadFullBook?: () => void
-  showReadCta?: boolean
 }) {
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden px-4 py-4 font-serif text-[#2E241B]">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden px-5 py-5 font-serif text-[#2E241B]">
       {side === 'right' && <div className="book3d-gutter" aria-hidden="true" />}
-      <div className="relative z-[2] min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="relative z-[2] min-h-0 flex-1 overflow-y-auto pr-1 pb-8">
         {page.title && (
-          <p className="mb-1.5 font-label text-[11px] uppercase tracking-[0.14em] text-[#7A5E1E]">
+          <p className="mb-2 font-label text-[11px] uppercase tracking-[0.14em] text-[#7A5E1E]">
             {page.title}
           </p>
         )}
-        <p className="whitespace-pre-line font-read text-[13px] leading-[1.6] text-[#2F251B]">
+        <p className="whitespace-pre-line font-read text-[14px] leading-[1.58] text-[#2F251B]">
           {page.text}
         </p>
       </div>
-      <div className="relative z-[2] mt-2 flex items-center justify-between border-t border-[#d8c8a8] pt-1.5">
+      {/* Soft fade so text never slices harshly above the page footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-9 z-[3] h-10 bg-gradient-to-t from-[#f4ead6] via-[#f4ead6]/80 to-transparent"
+      />
+      <div className="relative z-[4] flex items-center justify-between border-t border-[#d8c8a8] bg-[#f4ead6] pt-2">
         <span className="font-label text-[11px] tracking-[0.08em] text-[#6B5A44]">
           p. {page.index}
         </span>
-        {showReadCta && onReadFullBook && (
-          <button
-            type="button"
-            onClick={onReadFullBook}
-            className="pointer-events-auto bg-[#C9A227] px-2.5 py-1 font-label text-[11px] uppercase tracking-[0.1em] text-[#0B0B0C] transition hover:bg-[#E8C87A]"
-          >
-            Read full
-          </button>
-        )}
       </div>
     </div>
   )
@@ -344,8 +336,8 @@ function BookPreviewPanel({
       }
     }
 
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [goNext, goPrev, onClose, togglePlay])
 
   // Tap/click outside closes the preview (touch & mouse friendly).
@@ -378,7 +370,7 @@ function BookPreviewPanel({
 
   return createPortal(
     <div
-      className="book3d-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="book3d-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose({ restoreFocus: false })
@@ -485,7 +477,6 @@ function BookPreviewPanel({
             sheets.map((sheet, sheetIndex) => {
               const isFlipped = currentPage >= sheetIndex * 2 + 1
               const zIndex = isFlipped ? sheetIndex + 2 : sheets.length - sheetIndex + 2
-              const isLastSheetFront = sheetIndex === sheets.length - 1 && !sheet.back
 
               return (
                 <div
@@ -495,12 +486,7 @@ function BookPreviewPanel({
                 >
                   {/* Front face (right side when unflipped) */}
                   <div className="book3d-face rounded-r-[3px] bg-[linear-gradient(90deg,#ede0c6_0%,#f6eddc_14%,#f4ead6_100%)] shadow-[1px_0_4px_rgba(0,0,0,0.08)]">
-                    <PageContent
-                      page={sheet.front}
-                      side="right"
-                      showReadCta={isLastSheetFront}
-                      onReadFullBook={handleOpenFull}
-                    />
+                    <PageContent page={sheet.front} side="right" />
                     <div className="book3d-leaf-shade" aria-hidden="true" />
                   </div>
 

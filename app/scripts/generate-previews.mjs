@@ -32,6 +32,19 @@ function decodeEntities(str) {
 function cleanText(raw) {
   return decodeEntities(raw.replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
+    // Repair split drop-caps like "T he" or "I n" extracted from styled <span> tags
+    .replace(/\b([A-Z])\s+(?=[a-z]{1,4}\b)/g, (match, cap) => {
+      // Preserve real single-letter words "A " and "I " unless followed by a known suffix fragment
+      if (cap === 'A' || cap === 'I') return match
+      return cap
+    })
+    .replace(/\bI\s+n\b/g, 'In')
+    .replace(/\bI\s+t\b/g, 'It')
+    .replace(/\bI\s+s\b/g, 'Is')
+    .replace(/\bI\s+f\b/g, 'If')
+    .replace(/\bA\s+s\b/g, 'As')
+    .replace(/\bA\s+t\b/g, 'At')
+    .replace(/\bA\s+n\b/g, 'An')
     .trim()
 }
 
