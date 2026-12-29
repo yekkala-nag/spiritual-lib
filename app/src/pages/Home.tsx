@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 
 import { fetchRemoteBooks, fetchRemoteShelf, syncRemoteShelf } from '@/lib/library-store'
+import { useBookPreview } from '@/hooks/use-book-preview'
+import { BookPreview } from '@/components/BookPreview'
 import type { Book, NoteItem } from '@/types/library'
 import { Button } from '@/components/ui/button'
 import {
@@ -591,6 +593,8 @@ function Home() {
   const [notes, setNotes] = useState<NoteItem[]>(readStoredNotes)
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const readerIframeRef = useRef<HTMLIFrameElement>(null)
+  const lastPointerTypeRef = useRef<string>('mouse')
+  const bookPreview = useBookPreview()
 
   const handlePrevPage = () => {
     try {
@@ -1233,9 +1237,46 @@ function Home() {
                         <article key={book.id} className="group flex min-w-0 flex-col">
                           <button
                             type="button"
-                            onClick={() => setReadingBookId(book.id)}
+                            onPointerEnter={(event) => {
+                              lastPointerTypeRef.current = event.pointerType
+                              if (event.pointerType === 'mouse' && bookPreview.config.enabled) {
+                                bookPreview.scheduleOpen(book, event.currentTarget)
+                              }
+                            }}
+                            onPointerLeave={(event) => {
+                              if (event.pointerType === 'mouse' && bookPreview.config.enabled) {
+                                bookPreview.scheduleClose()
+                              }
+                            }}
+                            onPointerDown={(event) => {
+                              lastPointerTypeRef.current = event.pointerType
+                            }}
+                            onKeyDown={(event) => {
+                              if (
+                                bookPreview.config.enabled &&
+                                event.key === 'Enter' &&
+                                bookPreview.activeBook?.id !== book.id
+                              ) {
+                                event.preventDefault()
+                                bookPreview.openBook(book, event.currentTarget)
+                              }
+                            }}
+                            onClick={(event) => {
+                              if (
+                                bookPreview.config.enabled &&
+                                lastPointerTypeRef.current === 'touch' &&
+                                bookPreview.activeBook?.id !== book.id
+                              ) {
+                                event.preventDefault()
+                                bookPreview.openBook(book, event.currentTarget)
+                                return
+                              }
+                              bookPreview.closePreview()
+                              setReadingBookId(book.id)
+                            }}
                             aria-label={`Open ${book.title} in reader`}
-                            className="relative block w-full overflow-hidden border border-[#C9A227]/20 text-left transition duration-500 hover:border-[#C9A227]/60"
+                            aria-expanded={bookPreview.config.enabled ? bookPreview.activeBook?.id === book.id : undefined}
+                            className="relative block w-full overflow-hidden border border-[#C9A227]/20 text-left transition duration-500 hover:border-[#C9A227]/60 focus-visible:border-[#C9A227] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A227]"
                           >
                             <div
                               className="relative aspect-[3/4] w-full"
@@ -1544,6 +1585,18 @@ function Home() {
         })}
       </nav>
 
+      <BookPreview
+        book={bookPreview.activeBook}
+        anchorRect={bookPreview.anchorRect}
+        triggerElement={bookPreview.triggerElement}
+        isHoveringPreview={bookPreview.isHoveringPreview}
+        config={bookPreview.config}
+        onClose={bookPreview.closePreview}
+        onReadFullBook={(book) => setReadingBookId(book.id)}
+        onPointerEnter={bookPreview.handlePreviewPointerEnter}
+        onPointerLeave={bookPreview.handlePreviewPointerLeave}
+      />
+
       <Dialog
         open={readingBookId !== null}
         onOpenChange={(open) => {
@@ -1554,7 +1607,19 @@ function Home() {
           }
         }}
       >
-        <DialogContent
+        <BookPreview
+        book={bookPreview.activeBook}
+        anchorRect={bookPreview.anchorRect}
+        triggerElement={bookPreview.triggerElement}
+        isHoveringPreview={bookPreview.isHoveringPreview}
+        config={bookPreview.config}
+        onClose={bookPreview.closePreview}
+        onReadFullBook={(book) => setReadingBookId(book.id)}
+        onPointerEnter={bookPreview.handlePreviewPointerEnter}
+        onPointerLeave={bookPreview.handlePreviewPointerLeave}
+      />
+
+      <DialogContent
           fullWindow={isFullWindow}
           showCloseButton={false}
           onEscapeKeyDown={(e) => {
@@ -1651,8 +1716,32 @@ function Home() {
             </div>
           </div>
 
-          <DialogHeader className="sr-only">
-            <DialogTitle>{readingBook ? `Read ${readingBook.title}` : 'Read book'}</DialogTitle>
+          <BookPreview
+        book={bookPreview.activeBook}
+        anchorRect={bookPreview.anchorRect}
+        triggerElement={bookPreview.triggerElement}
+        isHoveringPreview={bookPreview.isHoveringPreview}
+        config={bookPreview.config}
+        onClose={bookPreview.closePreview}
+        onReadFullBook={(book) => setReadingBookId(book.id)}
+        onPointerEnter={bookPreview.handlePreviewPointerEnter}
+        onPointerLeave={bookPreview.handlePreviewPointerLeave}
+      />
+
+      <DialogHeader className="sr-only">
+            <BookPreview
+        book={bookPreview.activeBook}
+        anchorRect={bookPreview.anchorRect}
+        triggerElement={bookPreview.triggerElement}
+        isHoveringPreview={bookPreview.isHoveringPreview}
+        config={bookPreview.config}
+        onClose={bookPreview.closePreview}
+        onReadFullBook={(book) => setReadingBookId(book.id)}
+        onPointerEnter={bookPreview.handlePreviewPointerEnter}
+        onPointerLeave={bookPreview.handlePreviewPointerLeave}
+      />
+
+      <DialogTitle>{readingBook ? `Read ${readingBook.title}` : 'Read book'}</DialogTitle>
           </DialogHeader>
 
           <div className="relative w-full flex-1 overflow-hidden bg-[#0B0B0C]">

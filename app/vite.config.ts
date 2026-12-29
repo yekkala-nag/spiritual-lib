@@ -47,13 +47,13 @@ export default defineConfig(({ command }) => {
           // Book HTMLs/PDFs (some >10 MB) in public/ are runtime-cached below
           // on first open — never precached.
           globPatterns: ["index.html", "assets/**/*.{js,css}", "icons/**/*.png", "manifest.webmanifest"],
-          // SPA fallback must NOT swallow book readers (static HTML in public/).
+          // SPA fallback must NOT swallow book readers (static HTML in public/) or preview JSON.
           navigateFallback: "index.html",
-          navigateFallbackDenylist: [/\.html(?:[?#]|$)/, /\.pdf(?:[?#]|$)/, /\/assets\//, /notes-index\.json(?:[?#]|$)/],
+          navigateFallbackDenylist: [/\.html(?:[?#]|$)/, /\.pdf(?:[?#]|$)/, /\/assets\//, /\/previews\//, /notes-index\.json(?:[?#]|$)/],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
-              // Book readers + notes index: network-first so updates land fast,
+              // Book readers + notes index + previews: network-first so updates land fast,
               // cached copy serves fully offline.
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin &&
@@ -61,6 +61,7 @@ export default defineConfig(({ command }) => {
                   url.pathname.endsWith(".pdf") ||
                   url.pathname.endsWith(".css") ||
                   url.pathname.includes("/assets/") ||
+                  url.pathname.includes("/previews/") ||
                   url.pathname.endsWith("notes-index.json")),
               handler: "NetworkFirst",
               options: {
